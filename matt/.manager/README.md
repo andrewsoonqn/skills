@@ -125,18 +125,18 @@ A failed download, patch, or validation leaves the current installation unchange
 
 ## Nested skills across harnesses
 
-Pi, Codex, and OpenCode discover skills inside `matt/` directly. Claude uses its own personal skills directory, and Gemini only discovers immediate skill directories in the shared root. Expose the nested skills through whole-directory symlinks:
+Pi, Codex, and Antigravity discover skills inside `matt/` directly (`~/.gemini/config/skills.json` registers `matt/` for Antigravity). Standalone Gemini CLI only discovers immediate skill directories in its skills root. When standalone Gemini CLI is used, expose the nested skills through whole-directory symlinks:
 
 ```sh
 ~/.agents/skills/matt/.manager/manage.sh link-harnesses
 ~/.agents/skills/matt/.manager/manage.sh verify-harnesses
 ```
 
-`link-harnesses` creates `~/.claude/skills/<name>` and `~/.gemini/skills/<name>` pointing at `matt/<name>`. It validates the managed installation and checks every destination for conflicts before creating links. Repeating it creates no duplicate entries. Existing unrelated entries are preserved, and conflicting names cause failure rather than replacement.
+`link-harnesses` creates `~/.gemini/skills/<name>` pointing at `matt/<name>`. It validates the managed installation and checks every destination for conflicts before creating links. Repeating it creates no duplicate entries. Existing unrelated entries are preserved, and conflicting names cause failure rather than replacement.
 
 The links expose supporting files as well as `SKILL.md`, and continue pointing at the same source paths after `update`. Run `link-harnesses` again after adding names to `skills.txt`. After removing names, remove their old harness symlinks explicitly. Restart an existing harness session if it does not refresh its skill list.
 
-`verify-harnesses` checks the current manifest's links without changing them. These commands use `$HOME` for harness destinations and make no changes to Codex, OpenCode, or Pi.
+`verify-harnesses` checks the current manifest's links without changing them. These commands use `$HOME` for harness destinations and make no changes to Antigravity, Codex, or Pi.
 
 Run the isolated end-to-end test with `python3 ~/.agents/skills/matt/.manager/test-harnesses.py`. It exercises supporting files, repeated linking, source replacement, and conflict safety without changing your harness directories.
 

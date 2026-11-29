@@ -429,7 +429,7 @@ import sys
 source = pathlib.Path(sys.argv[1])
 names = pathlib.Path(sys.argv[2]).read_text().splitlines()
 check = sys.argv[3] == "verify-harnesses"
-destinations = [pathlib.Path.home() / harness / "skills" for harness in (".claude", ".gemini")]
+destinations = [pathlib.Path.home() / ".gemini" / "skills"]
 links = [(destination / name, source / name) for destination in destinations for name in names]
 
 # Preflight every destination before creating any links.
@@ -460,7 +460,7 @@ for link, target in links:
         raise SystemExit(f"invalid harness link: {link}")
     if (link / "SKILL.md").read_bytes() != (target / "SKILL.md").read_bytes():
         raise SystemExit(f"skill content mismatch: {link}")
-print(f"Verified {len(links)} Matt skill links for Claude and Gemini. Created {created} links.")
+print(f"Verified {len(links)} Matt skill links for Gemini. Created {created} links.")
 PY
 }
 

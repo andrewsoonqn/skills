@@ -22,13 +22,12 @@ with tempfile.TemporaryDirectory(prefix="matt-harness-test-") as temporary:
         assert (result.returncode == 0) == success, result.stdout + result.stderr
         return result
 
-    # A late conflict must prevent links in either harness, not just the conflicting one.
+    # A conflict must prevent creating any links and preserve user content.
     conflict = home / ".gemini" / "skills" / names[-1]
     conflict.mkdir(parents=True)
     marker = conflict / "keep.txt"
     marker.write_text("unrelated user content")
     run("link-harnesses", success=False)
-    assert not (home / ".claude").exists()
     assert marker.read_text() == "unrelated user content"
     shutil.rmtree(conflict)
 
@@ -41,13 +40,12 @@ with tempfile.TemporaryDirectory(prefix="matt-harness-test-") as temporary:
     run("verify-harnesses")
     assert unrelated.is_dir()
 
-    for harness in (".claude", ".gemini"):
-        for name in names:
-            link = home / harness / "skills" / name
-            assert link.is_symlink() and link.resolve() == (tree / name).resolve()
-            for file in (tree / name).rglob("*"):
-                if file.is_file():
-                    assert (link / file.relative_to(tree / name)).read_bytes() == file.read_bytes()
+    for name in names:
+        link = home / ".gemini" / "skills" / name
+        assert link.is_symlink() and link.resolve() == (tree / name).resolve()
+        for file in (tree / name).rglob("*"):
+            if file.is_file():
+                assert (link / file.relative_to(tree / name)).read_bytes() == file.read_bytes()
 
     # An atomic source replacement must leave the harness links valid.
     previous = tree.with_name("previous")
@@ -55,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix="matt-harness-test-") as temporary:
     shutil.copytree(previous, tree)
     run("verify-harnesses")
 
-    link = home / ".claude" / "skills" / names[0]
+    link = home / ".gemini" / "skills" / names[0]
     link.unlink()
     link.symlink_to(root / "missing")
     run("link-harnesses", success=False)
@@ -64,12 +62,12 @@ with tempfile.TemporaryDirectory(prefix="matt-harness-test-") as temporary:
     run("link-harnesses")
 
     # Refuse a symlinked harness root rather than writing into an unknown tree.
-    claude_skills = home / ".claude" / "skills"
-    claude_skills.rename(home / ".claude" / "original")
+    gemini_skills = home / ".gemini" / "skills"
+    gemini_skills.rename(home / ".gemini" / "original")
     elsewhere = root / "elsewhere"
     elsewhere.mkdir()
-    claude_skills.symlink_to(elsewhere, target_is_directory=True)
+    gemini_skills.symlink_to(elsewhere, target_is_directory=True)
     run("link-harnesses", success=False)
     assert not list(elsewhere.iterdir())
 
-print(f"PASS: {2 * len(names)} links, all supporting files, idempotency, source replacement, conflict preflight, broken links, and symlink-root safety")
+print(f"PASS: {len(names)} links, all supporting files, idempotency, source replacement, conflict preflight, broken links, and symlink-root safety")
