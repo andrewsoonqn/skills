@@ -9,6 +9,8 @@ Use this skill when a task changes a user-facing interface. Follow the user's br
 
 Before designing, implementing, or auditing an interface, read [Frontend rules](../docs/agents/frontend-rules.md). Apply them within the requested scope. For AHMA work, also read [AHMA approved patterns](references/ahma-approved-patterns.md) and apply only patterns relevant to the requested surface.
 
+Run UI design, implementation, and visual review at `medium` thinking/effort or higher, including delegated subagents. Search the project's component registry (`shadcn`) and published open-source packages before building custom steppers, avatars, waveforms, charts, or composite controls from scratch.
+
 ## Workflow
 
 1. **Restate the intent and inspect the real interface.** Read the relevant code and design context before proposing a change. Identify the actual screen, state, viewport, data, and constraints. Separate verified behavior from a mock or an assumption.
@@ -28,6 +30,7 @@ Inspect the rendered interface against the shared frontend rules. Report concret
 
 - [ ] The implementation or prototype addresses the actual requested screen and state.
 - [ ] Alternatives are meaningfully different; any referenced screens are real, viewed, and linked.
+- [ ] Existing registry or open-source primitives were checked before building custom composite controls.
 - [ ] Labels, icons, facts, recommendations, and outcome states are not duplicated or misleading.
 - [ ] Text contrast, alignment, pill wrapping, spacing, and nested corners are checked at the target viewport.
 - [ ] Every interaction works; motion does not jump; scrolling works in both directions.
