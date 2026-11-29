@@ -1,7 +1,3 @@
-# Managed Matt installation (source and patches stay tracked)
-/matt/*
-!/matt/.manager/
-
 # OS/editor noise
 .DS_Store
 *.swp
