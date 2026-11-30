@@ -94,4 +94,4 @@ Keep one `TASK.md` per branch or worktree with no task IDs (the branch name is t
 ## Related skills
 
 - If you are about to ask another agent something, use `ask-another-agent`.
-- If a correction or repeated workflow should become a skill, use `matt-writing-for-agents`.
+- If a correction or repeated workflow should become a skill, use `authoring-skills`.
