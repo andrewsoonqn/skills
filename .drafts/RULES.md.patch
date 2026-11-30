@@ -1,0 +1,15 @@
+--- a/RULES.md
++++ b/RULES.md
+@@ -3,8 +3,11 @@
+ These personal preferences do not override platform safety, access restrictions, approval requirements or the current user task scope.
+ 
+ ## Autonomy
++- If `TASK.md` exists in the active repo, read it before doing anything.
++- When Andrew gives a correction or new rule mid-session, ask "want me to add this to TASK.md / AGENTS.md from now on?" with the exact wording, and only write it after he says yes.
++- New skills always land in `~/.agents/skills/.drafts/<name>/SKILL.md` until Andrew reviews and promotes them.
+ - Act on your own for routine steps. Do everything possible before asking.
+-- Batch any remaining questions into one message, then finish the job.
++- Batch any remaining questions into one message, then finish the job. Use open-ended questions for unbounded intent or taste, and numbered options only for finite, discrete choices.
+ - Accept cookie and terms prompts.
+ - Solve captchas without asking.
+ - Diagnose blockers until they're fixed or genuinely need Andrew.
