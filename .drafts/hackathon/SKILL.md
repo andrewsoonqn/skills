@@ -1,0 +1,15 @@
+---
+name: hackathon
+description: Use for a hackathon build or demo sprint when Andrew needs a demonstrable end-to-end flow under a deadline.
+---
+
+# Hackathon build
+
+1. Name the decisive interaction: who does what, on which surface, and what visible result makes the demo succeed? Use the existing brief. Identify the deadline, what must work live, what may be seeded, and what to cut first. If the deadline is unknown, keep the slice small rather than inventing one.
+2. For UI work, use `frontend-design`. Reuse the supplied reference or inspect a real screen before choosing components. If starting without a design system, use [the UI kit](UI-KIT.md) as a starting point. Show the highest-risk component in its actual screen state so Andrew can choose what stays. If the design is settled or Andrew requests direct implementation, build that direction without another selection round.
+3. Wire the shortest complete path through the UI and backend. Agree on one example input, result, and failure state before splitting work. Exercise the real dependency most likely to break the demo first. Keep fixtures visibly distinct from live results.
+4. Rehearse on the target surface from a fresh start. Perform the decisive interaction, check its result against the expected state, then exercise failure and recovery. Record the working interaction. If only the prototype or frontend works, name the missing dependency.
+
+## Verify
+
+Give Andrew the runnable build or accessible recording, how to repeat the check, and the status: demo, ready for review, merged, or live. Design approval does not authorize merge or deployment. Claim live only for the parts verified on the deployed target.
