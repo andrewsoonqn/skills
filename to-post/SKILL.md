@@ -41,7 +41,7 @@ Keep it tight. Use the user's own wording where you have it. Facts only. If a nu
 
 ## 3. Optional post version
 
-If useful, or if the user asked for a post, add a short X or LinkedIn version under the story. One idea per post. No invented metrics, no hype.
+If useful, or if the user asked for a post, add a short X or LinkedIn version under the story. For LinkedIn posts, follow [references/linkedin-posting-guidelines.md](references/linkedin-posting-guidelines.md). One idea per post. No invented metrics, no hype.
 
 ## 4. Deliver
 
