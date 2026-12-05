@@ -1,6 +1,7 @@
 ---
 name: matt-tdd
-description: Test-driven development. Use when the user explicitly requests test-first development or the red-green-refactor loop.
+description: Test-driven development red-green-refactor loop.
+disable-model-invocation: true
 ---
 
 # Test-Driven Development

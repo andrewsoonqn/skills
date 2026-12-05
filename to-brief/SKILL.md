@@ -1,6 +1,6 @@
 ---
 name: to-brief
-description: Use when the user asks to turn a conversation (or part of one) into a dense, lossless markdown brief: every user turn and assistant turn kept, restructured by topic, with all sources and links. Not a handoff, though it can feed one. Run it in a helper with full transcript access, then do a final safeguard pass.
+description: Turn a conversation into a dense, lossless markdown brief restructured by topic.
 disable-model-invocation: true
 ---
 

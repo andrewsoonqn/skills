@@ -1,6 +1,6 @@
 # Skill mechanics
 
-The skill-specific branch of [`matt-writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
+The skill-specific branch of [`authoring-skills`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
 
 ## Invocation
 
@@ -20,3 +20,17 @@ The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split of
 ## Router skills
 
 When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
+
+## When to create a skill
+
+Create a skill only when it encodes a personal preference, local tool quirk, or workflow contract that differs from default model behavior, and either has come up two or more times or comes from a correction the user never wants repeated. Do not create skills for general best practices the model already follows. A one-off stays in the conversation.
+
+When a lesson can be enforced deterministically, write a lint, check, or script instead of skill prose.
+
+## Skill body and supplementary files
+
+- Keep `SKILL.md` focused on the core workflow, intent, and decision rules (aim for ~40-100 lines). Never underspecify just to keep `SKILL.md` short.
+- Put detailed specifications, templates, field schemas, edge-case tables, and worked examples into `references/<topic>.md` inside the skill folder, and link each from `SKILL.md` with a clear trigger.
+- Put repeatable deterministic checks, wrappers, or helpers (e.g. validation scripts, AppleScript/CLI helpers) into `scripts/<name>` inside the skill folder instead of writing fragile inline commands or prose.
+- Keep the skill generic: no assistant-specific trivia, private anecdotes, or one-repo-only steps unless the skill is explicitly repo-local.
+- End with a short **Verify** list: the skill-level completion criterion. A later agent can follow the skill without the original chat, the description fires when it should and stays quiet otherwise, and nothing in it is invented.

@@ -1,8 +1,3 @@
----
-name: using-telegram-mcp
-description: Use when reading, scanning, searching, or acting on Telegram through the telegram-mcp tools.
----
-
 # Using the telegram-mcp MCP
 
 ## Overview

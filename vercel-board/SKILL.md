@@ -1,6 +1,7 @@
 ---
 name: vercel-board
-description: Coordinate multi-agent task queues, dependencies, claim leases, and human unblocking via Vercel Board (`board` / `vb`). Use only when the user explicitly asks to use the board or run a multi-task job on `t3code` or `agents`.
+description: Coordinate multi-agent task queues, dependencies, and claim leases via Vercel Board (`board` / `vb`).
+disable-model-invocation: true
 ---
 
 # Vercel Board Coordination

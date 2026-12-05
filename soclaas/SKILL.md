@@ -1,6 +1,6 @@
 ---
 name: soclaas
-description: Use NUS SoCLaaS for chat, vision, model discovery, and audio or video transcription. Trigger whenever the user asks to use SoCLaaS, inspect its models, or transcribe media through it.
+description: NUS SoCLaaS CLI for chat, vision, model discovery, and audio or video transcription. Use when asked to use SoCLaaS, inspect its models, or transcribe media through it.
 ---
 
 # SoCLaaS

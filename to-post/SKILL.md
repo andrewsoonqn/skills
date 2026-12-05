@@ -1,6 +1,6 @@
 ---
 name: to-post
-description: Turn recent AI-workflow work into ready answers or posts for common interview questions, such as a time you corrected the AI, what you recently added to your AI workflow, or the biggest way you have changed how you use AI. Use when the user asks for interview stories, a recap of a workflow change, or a short post version of one, or when offering this skill once after to-brief.
+description: Turn recent AI-workflow changes into fact-only interview stories and short posts.
 disable-model-invocation: true
 ---
 

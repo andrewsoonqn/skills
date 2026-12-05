@@ -1,6 +1,6 @@
 ---
 name: start-build
-description: Auto-use when a NEW BUILD starts (a new feature, app, or substantial change) from a rough ask. Infer a TASK.md, ask only still-open decisions, then build. Stay quiet for one-sentence diffs, typo fixes, chores, or explicit lightning-fast builds of a settled spec.
+description: Start a new build (feature, app, or substantial change) from a rough ask using TASK.md. Skip for one-sentence diffs, typo fixes, chores, or lightning-fast builds of a settled spec.
 ---
 
 # Start build

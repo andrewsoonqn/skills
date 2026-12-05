@@ -1,8 +1,3 @@
----
-name: mail
-description: Use when the user wants to read, search, summarize, send, or reply to mail through their NUS Outlook or Gmail account.
----
-
 # Mail (NUS Outlook + Gmail)
 
 ## Overview
@@ -17,7 +12,7 @@ Reading works off Mail.app's local cache and the Gmail API — no tokens needed 
 
 **NUS — list recent messages** (helper avoids AppleScript heredoc-quoting bugs):
 ```bash
-osascript ~/.agents/skills/mail/list-messages.applescript "Exchange" "Inbox" 12
+osascript ~/.agents/skills/personal-context/scripts/list-messages.applescript "Exchange" "Inbox" 12
 ```
 NUS mailboxes: Inbox, Course Registration, Financial, Scholarship, Accommodation, SoC, NUSC, Promos, Library, Sent Items, Junk Email, etc. (run `list-mailboxes` below to refresh).
 

@@ -11,9 +11,9 @@ Single entry point for Andrew's core personal communication and schedule channel
 
 | Channel | When to load | Reference |
 | --- | --- | --- |
-| **Google Calendar** | Checking or changing Andrew's schedule, commitments, or reminders | [calendar.md](references/calendar.md) (currently `~/.agents/skills/calendar/SKILL.md`) |
-| **Mail (Outlook / Gmail)** | Reading, searching, summarizing, drafting, or replying to email | [mail.md](references/mail.md) (currently `~/.agents/skills/mail/SKILL.md`) |
-| **Telegram** | Reading, scanning, searching, or acting on Telegram via `telegram-mcp` | [telegram.md](references/telegram.md) (currently `~/.agents/skills/using-telegram-mcp/SKILL.md`) |
+| **Google Calendar** | Checking or changing Andrew's schedule, commitments, or reminders | [calendar.md](references/calendar.md) |
+| **Mail (Outlook / Gmail)** | Reading, searching, summarizing, drafting, or replying to email | [mail.md](references/mail.md) |
+| **Telegram** | Reading, scanning, searching, or acting on Telegram via `telegram-mcp` | [telegram.md](references/telegram.md) |
 
 ## Cross-channel rules
 
