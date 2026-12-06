@@ -1,0 +1,52 @@
+---
+name: code-review
+description: Code review of a branch, PR, uncommitted diff, or commit range ("review since X"). Checks spec adherence, test quality, and adversarial failure modes.
+---
+
+# Code Review
+
+Read-only review of a diff against its spec, test-quality bar, and concrete failure modes. Report **Blockers** and **Taste** separately, grounded in exact code and spec evidence.
+
+## Process
+
+### 1. Pin the diff and context
+
+1. Resolve the review target: a commit range (`git diff <base>...HEAD` and `git log <base>..HEAD --oneline`), a PR diff, or uncommitted changes (`git diff` plus untracked files). Confirm the ref resolves and the diff is non-empty before reviewing.
+2. Locate the spec in order:
+   1. `TASK.md` at repo root (`Done when`, `Out of scope`, `Rules / constraints`).
+   2. A spec path, PR description, or issue reference named by the user or in commit messages.
+   3. A matching doc under `docs/` or `specs/`.
+   If no spec exists, note `No spec available` and still check diff coherence and scope creep.
+3. Read repo rules (`AGENTS.md`, `CONVENTIONS.md`, `LANDMINES`) if present. Documented repo rules override generic heuristics.
+
+### 2. Inspect read-only across three axes
+
+Keep the review strictly read-only: inspect files, diffs, tests, and scripts directly without editing files, committing, or pushing. Read the actual changed code and tests rather than relying on PR summaries or implementer claims.
+
+For multi-file or non-trivial diffs, run the axes as parallel read-only sub-agents (keeping each prompt focused and bounded). For small single-file diffs, run all three inline.
+
+- **Spec and scope**: Check for missing or partial requirements, unasked behavior (scope creep), wrong implementations, and new tests whose expected outcomes assume details the spec never stated (catching code and tests agreeing on the same wrong interpretation). Quote the exact spec line for each finding.
+- **Test quality**: When the diff adds, modifies, or omits tests, read [`references/test-quality.md`](references/test-quality.md). Flag tautological, implementation-coupled, or redundant tests, and verify that meaningful negative, security, and concurrency regressions stay intact.
+- **Adversarial and reliability**: Hunt concrete bugs at async/state lifecycles, system boundaries, error paths, and security seams. Read [`references/adversarial-checklist.md`](references/adversarial-checklist.md) for boundary and lifecycle probes.
+
+Skip anything linters, formatters, or typecheckers already enforce, and skip intentional exclusions documented in the spec or repo.
+
+### 3. Report findings
+
+Group output under `## Blockers` (correctness, spec breaches, security, reliability, or broken/tautological tests that mask bugs) and `## Taste` (optional maintainability or clarity suggestions). Keep the report concise (under 400 words unless the diff is large).
+
+- Assign stable reference codes (`F1`, `F2`, ...) when reporting three or more findings.
+- Format every item as: `what you saw -> evidence (file:line or spec quote) -> smallest useful fix`.
+- State epistemic limits explicitly: a static read-only review does not establish runtime or host proof.
+- End with a one-line verdict: counts of Blockers and Taste items, and whether the change is ready or blocked.
+
+### 4. Bound review-fix rounds
+
+When running inside a review-fix loop, cap at two rounds maximum (default one). On round two, scope the review to the fix delta, the prior findings, and any explicitly refuted objections so settled points are not re-raised. Stop after round two and report any remaining findings.
+
+## Verify
+
+- Fixed diff target resolved and actual changed files and tests were read directly.
+- Every finding cites concrete `file:line` or spec evidence and includes a smallest useful fix.
+- Blockers are separated from Taste, tooling-enforced nits are omitted, and unrun runtime checks are never claimed as proven.
+- No files were edited, committed, or pushed during the review.
