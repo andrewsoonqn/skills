@@ -89,7 +89,7 @@ Omit `Steps` and `Decisions` unless they apply. Build against `TASK.md`, and ver
 
 ## One TASK.md per branch or worktree
 
-Keep one `TASK.md` per branch or worktree with no task IDs (the branch name is the ID). `TASK.md` is globally gitignored (`~/.gitignore_global`) and deleted before merging.
+Keep one `TASK.md` per branch or worktree with no task IDs (the branch name is the ID). `TASK.md` is globally gitignored (`~/.config/git/ignore`) and deleted before merging.
 
 ## Related skills
 
