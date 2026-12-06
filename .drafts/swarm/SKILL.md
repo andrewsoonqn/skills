@@ -45,7 +45,7 @@ Spawn only the tracks the task earns:
 - **UI touched:** load `frontend-design` (and `t3-interaction` only for visual component choices).
 - **Demo / deadline:** load `hackathon`.
 - **Hard bug:** load `matt-diagnosing-bugs`.
-- **Review gate:** run `code-review` before merging worker branches (1 light `TASK.md`/test pass if the repo uses Devin PR Review; full adversarial check for no-PR repos and swarm merges). Enforce spec-enforcing tests only and zero unrequested doc bloat.
+- **Review gate (async / non-blocking):** dispatch `code-review` via `delegate_task` (`mode: "async"`) as each worker branch finishes. Keep other workers and tracks moving instead of blocking on a global barrier; gate only the merge of that branch on its reviewer returning. Enforce spec-enforcing tests only and zero unrequested doc bloat.
 - **Ship:** human merge gate stays with Andrew. Report diffs, verification results, and any routed-around blockers.
 
 ## Verify
