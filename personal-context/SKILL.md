@@ -1,6 +1,6 @@
 ---
 name: personal-context
-description: Use when reading, searching, summarizing, or acting on Andrew's personal external context: Google Calendar, NUS Outlook / Gmail, or Telegram. Routes to the right channel reference.
+description: "Use when reading, searching, summarizing, or acting on Andrew's personal external context: Google Calendar, NUS Outlook / Gmail, or Telegram. Routes to the right channel reference."
 ---
 
 # Personal context

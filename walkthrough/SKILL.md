@@ -11,7 +11,7 @@ Verify a change by running the actual app on the target surface and producing re
 ## 1. Setup
 
 1. Check the repo for `.agents/skills/run-app/SKILL.md`, `TASK.md`, or `package.json` scripts to find how to boot services, seed data, and log in.
-2. Boot the app locally (or open the preview/staging URL). If a credential, login, or MFA step blocks you, ask via `request_secret` or let the user complete it directly.
+2. Boot the app locally (or open the preview/staging URL). If a credential, login, or MFA step blocks you, use the harness's secret-request tool or let the user complete it directly.
 3. Track whether you had to discover the boot/login steps from scratch (needed for step 4).
 
 ## 2. Diff-Scoped Test Plan
@@ -21,7 +21,7 @@ Verify a change by running the actual app on the target surface and producing re
 
 ## 3. Execute and Capture
 
-1. Drive the real app using T3 Code's `preview_*` tools (or `device_*` for mobile/simulator). Exercise real controls and state transitions, not mocked pages.
+1. Drive the real app using the harness's browser or mobile/simulator automation tools. Exercise real controls and state transitions, not mocked pages.
 2. Capture full-screen screenshots of affected states (and a short recording for interactive flows). For video stills, generate a contact sheet:
    ```sh
    ffmpeg -i v.mp4 -vf "fps=1/4,scale=1400:-1,tile=3x3" -frames:v 1 sheet.png

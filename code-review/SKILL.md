@@ -21,9 +21,7 @@ Read-only review of a diff against its spec, test-quality bar, and concrete fail
 
 ### 2. Inspect read-only across three axes
 
-Keep the review strictly read-only: inspect files, diffs, tests, and scripts directly without editing files, committing, or pushing. Read the actual changed code and tests rather than relying on PR summaries or implementer claims.
-
-For multi-file or non-trivial diffs, run the axes as parallel read-only sub-agents (keeping each prompt focused and bounded). For small single-file diffs, run all three inline.
+Keep the review strictly read-only: inspect files, diffs, tests, and scripts directly without editing files, committing, or pushing. Read the actual changed code and tests rather than relying on PR summaries or implementer claims. Run all three axes yourself without nesting subagents.
 
 - **Spec and scope**: Check for missing or partial requirements, unasked behavior (scope creep), wrong implementations, and new tests whose expected outcomes assume details the spec never stated (catching code and tests agreeing on the same wrong interpretation). Quote the exact spec line for each finding.
 - **Test quality**: When the diff adds, modifies, or omits tests, read [`references/test-quality.md`](references/test-quality.md). Flag tautological, implementation-coupled, or redundant tests, and verify that meaningful negative, security, and concurrency regressions stay intact.

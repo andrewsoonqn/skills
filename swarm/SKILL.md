@@ -14,7 +14,7 @@ Intent -> Inspect / Research -> Decide (human gate) -> Execute -> Verify + Adver
 ## 1. Choose Execution Topology
 
 - **Single agent:** small or tightly coupled changes where splitting adds merge overhead.
-- **Swarm (this skill):** 2+ independent slices with explicit interfaces, isolated worktrees (`isolation: "worktree"`), and optional `vercel-board` tracking for multi-task queues.
+- **Swarm (this skill):** 2+ independent slices with explicit interfaces, isolated worktrees/branches, and optional `vercel-board` tracking for multi-task queues.
 - **Goal Loop (`goal-loop`):** when `Done when` is a quantitative metric to optimize continuously. `goal-loop` calls `swarm` for each parallel cohort.
 
 ## 2. Worker Briefs and Handoff Discipline
@@ -45,7 +45,7 @@ Spawn only the tracks the task earns:
 - **UI touched:** load `frontend-design` (and `t3-interaction` only for visual component choices).
 - **Demo / deadline:** load `hackathon`.
 - **Hard bug:** load `matt-diagnosing-bugs`.
-- **Review gate (async / non-blocking):** dispatch `code-review` via `delegate_task` (`mode: "async"`) as each worker branch finishes. Keep other workers and tracks moving instead of blocking on a global barrier; gate only the merge of that branch on its reviewer returning. Enforce spec-enforcing tests only and zero unrequested doc bloat.
+- **Review gate (blind, async / non-blocking):** as each worker branch finishes, spawn a fresh, blank-context async review subagent passing only `<base>...HEAD`, the `TASK.md`/spec path, and `"Follow code-review"` (no implementer rationale or parent chat history). Keep other workers and tracks moving with no global barrier; gate only the merge of that branch on its reviewer returning. Enforce spec-enforcing tests only and zero unrequested doc bloat.
 - **Ship:** human merge gate stays with Andrew. Report diffs, verification results, and any routed-around blockers.
 
 ## Verify

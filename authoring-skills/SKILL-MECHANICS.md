@@ -25,7 +25,15 @@ When user-invoked skills multiply past what you can remember, that piled-up cogn
 
 Create a skill only when it encodes a personal preference, local tool quirk, or workflow contract that differs from default model behavior, and either has come up two or more times or comes from a correction the user never wants repeated. Do not create skills for general best practices the model already follows. A one-off stays in the conversation.
 
-When a lesson can be enforced deterministically, write a lint, check, or script instead of skill prose.
+Concrete events that should trigger proposing a skill (in `~/.agents/skills/.drafts/`) or a `MEMORY.md` bullet:
+- First-time discovery of how to boot, seed, or log into a repo without an existing `run-app` skill.
+- A user mid-session correction or explicit preference.
+- Multi-step error recovery from an undocumented build, deploy, auth, or environment trap.
+- The same multi-step workflow requested 2+ times across sessions.
+- PR review feedback that states a reusable repo convention or pitfall.
+- End of a completed PR or milestone when a reusable procedure emerged (stay quiet if none).
+
+When a lesson can be enforced deterministically, write a lint, check, or script instead of skill prose. Always quote YAML `description` values that contain `: ` so strict parsers do not drop the skill.
 
 ## Skill body and supplementary files
 
