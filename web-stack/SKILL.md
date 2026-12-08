@@ -9,7 +9,7 @@ Defaults for new web applications. Preserve an existing project's established st
 
 ## Frontend
 
-For UI defaults (dark mode, desktop-first) and the default frontend stack, read [frontend-design/references/web-stack.md](../frontend-design/references/web-stack.md).
+For UI defaults (dark mode, desktop-first) and the default frontend stack, read [frontend-design/references/stack.md](../frontend-design/references/stack.md).
 
 ## Default Backend Stack
 
