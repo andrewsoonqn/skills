@@ -1,6 +1,6 @@
 ---
 name: session-search
-description: Use when an answer may exist in a past coding-agent session, especially before re-deriving prior work.
+description: Use when an answer or reusable lesson may exist in a past coding-agent session, especially before re-deriving prior work.
 ---
 
 # Session Search
@@ -82,6 +82,10 @@ Report:
 - the session source path and a short supporting excerpt for each recalled
   claim;
 - freshness or coverage limits that affect confidence.
+
+## Extracting lessons
+
+When the user asks for lessons or prior patterns on a topic, inspect the top two matching sessions and extract: decision rules and reasoning that shaped the work, practices worth repeating, and landmines to avoid. Support each with short excerpts and session source paths, separating explicit statements from synthesis.
 
 Past-session history is evidence of what was said or attempted, not proof that a
 code or environment fact remains true. Verify current facts against the repo or
