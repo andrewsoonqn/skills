@@ -1,6 +1,6 @@
 ---
 name: goal-loop
-description: Metric-driven autoresearch and hill-climbing loop for optimization, benchmarks, or open-ended research targets. Use when Done when is a quantitative metric to optimize across generations with enforced failure logging and adversarial eval checks.
+description: Metric-driven autoresearch and hill-climbing loop for optimization, benchmarks, or open-ended research targets. Use when the target is a quantitative metric to optimize across generations with enforced failure logging and adversarial eval checks.
 ---
 
 # Goal Loop (Autoresearch)

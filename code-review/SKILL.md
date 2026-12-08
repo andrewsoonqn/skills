@@ -46,7 +46,7 @@ Keep the report concise (under 400 words unless the diff is large).
 
 ### 4. Bound review-fix rounds
 
-Target 1-2 review-fix rounds (default one). Continue past round two only while `Severe` findings are actively shrinking; if only `Warnings` or `Info` remain or two consecutive rounds fail to converge, stop and escalate the remaining findings to the coordinator (or user). On follow-up rounds, scope the review to the fix delta, prior findings, and any explicitly refuted objections so settled points are not re-raised.
+Target 1-2 review-fix rounds (default one). Continue past round two only while `Severe` findings are actively shrinking; if only `Warnings` or `Info` remain or two consecutive rounds fail to converge, stop and escalate the remaining findings to the orchestrator (or user). On follow-up rounds, scope the review to the fix delta, prior findings, and any explicitly refuted objections so settled points are not re-raised.
 
 ## Verify
 

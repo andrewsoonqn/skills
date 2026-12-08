@@ -10,7 +10,7 @@ Spawn only the tracks a task earns. Give each worker the shared contract from [w
 
 ### 2. Implement / Experiment
 - **When to spawn:** Settled slice with clear file/interface ownership in an isolated worktree/branch.
-- **Brief:** State the target outcome, explicit interface contracts, owned files, linked task file/spec, and required checks. Do **not** dictate internal implementation splits.
+- **Brief:** State the target outcome, explicit interface contracts, owned files, linked handoff/spec, and required checks. Do **not** dictate internal implementation splits.
 
 ### 3. Sanity-Check
 - **When to spawn:** Before committing to a custom architecture or algorithm.
@@ -22,7 +22,7 @@ Spawn only the tracks a task earns. Give each worker the shared contract from [w
 
 ### 5. Blank-Context Red-Team (`hostile` and `direction`)
 - **When to spawn:** As each worker branch finishes (async, non-blocking) or before scaling a design.
-- **Brief (`hostile`):** Pass only `<base>...HEAD`, task-file/spec path, `"Follow code-review"`, and any matching domain `REVIEW.md`. Zero implementer rationale.
+- **Brief (`hostile`):** Pass only `<base>...HEAD`, handoff/spec path, `"Follow code-review"`, and any matching domain `REVIEW.md`. Zero implementer rationale.
 - **Brief (`direction`):** Ask *"What is the theoretical ceiling of this design vs the problem's upper bound? If perfecting it still falls short, flag a pivot."* Coordinator filters trivial nits before surfacing.
 
 ## Domain Overlays (How to Attach)

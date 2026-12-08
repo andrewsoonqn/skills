@@ -10,11 +10,11 @@ Fix the default failure modes of LLM research (stale weights, confirmation-biase
 ## 1. Assume Weight Gaps and Check Live Sources First
 
 - Treat model knowledge as incomplete and dated. Read live docs, source code, recent papers (e.g. OpenReview), related repos, and **old rejected PRs** (to learn what maintainers dislike) before answering from memory.
-- Scale depth proportionally to stakes: run at least one search pass as a floor, and fan out parallel read-only scouts for broad topics (preferring small reader subagents over fragile one-off scraper scripts).
+- Scale depth proportionally to stakes: run at least one search pass as a floor, and fan out parallel read-only scouts for broad topics (preferring small reader subagents over fragile one-off scraper scripts; consult `pick-model` when choosing models for parallel scouts).
 
 ## 2. Counter Confirmation Bias
 
-- Search for counter-evidence, failure modes, and competing alternatives—not just the approach already assumed in the prompt.
+- Search for counter-evidence, failure modes, and competing alternatives, not just the approach already assumed in the prompt.
 - Flag source dates and evidence strength (measured comparison vs practitioner opinion vs marketing blog) and drop outdated sources when the field moved.
 
 ## 3. Record Provenance and Separate Facts From Guesses
@@ -25,7 +25,7 @@ Fix the default failure modes of LLM research (stale weights, confirmation-biase
 
 ## 4. Optional Second-Opinion Question (For Another Agent)
 
-Whenever an external model or another agent could add a useful second angle (or the user asks to draft a question for another agent), end with one short, ready-to-paste question in a fenced `text` block—no preamble, no retelling the whole thread—in this order:
+Whenever an external model or another agent could add a useful second angle (or the user asks to draft a question for another agent), end with one short, ready-to-paste question in a fenced `text` block (no preamble, no retelling the whole thread) in this order:
 
 1. Who is asking and why, in one line.
 2. The exact question (one question per message unless two answers depend on each other).
