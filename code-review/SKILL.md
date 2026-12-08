@@ -41,7 +41,7 @@ Group output under `## Blockers` (correctness, spec breaches, security, reliabil
 
 ### 4. Bound review-fix rounds
 
-When running inside a review-fix loop, cap at two rounds maximum (default one). On round two, scope the review to the fix delta, the prior findings, and any explicitly refuted objections so settled points are not re-raised. Stop after round two and report any remaining findings.
+Target 1-2 review-fix rounds (default one). Continue past round two only while concrete correctness or spec blockers are actively shrinking; if only taste/nits remain or two consecutive rounds fail to converge, stop and escalate the remaining findings to the coordinator (or user). On follow-up rounds, scope the review to the fix delta, prior findings, and any explicitly refuted objections so settled points are not re-raised.
 
 ## Verify
 
