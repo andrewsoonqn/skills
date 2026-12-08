@@ -17,7 +17,7 @@ Outer convergence harness for metric-driven optimization. Calls `swarm` to run p
 ## Phase 1: Anti-Cheese Eval Gate (Before Scaling Compute)
 
 1. **Red-team the evaluator first:** Spawn a blank-context adversarial subagent to try gaming/cheesing the metric and patch every exploit before pouring compute into the loop.
-2. **Generalize and stabilize:** Use fresh unseen test sets per generation (never overfit one static split) and verify low run-to-run variance on the same candidate.
+2. **Generalize and stabilize:** Use fresh unseen test sets per generation (never overfit one static split) and verify low run-to-run variance on the same candidate. For compute-bound or anytime-budget tasks (such as 1-epoch pretraining where loss keeps dropping with more time), suggest pinning a fixed per-trial wall-clock or compute budget during hypothesis screening so architectures compare fairly before scaling up.
 
 ## Phase 2: Cohort Loop (Swarm Inside the Loop)
 
