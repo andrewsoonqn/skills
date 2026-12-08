@@ -11,8 +11,8 @@ Generate a disposable, **immutable** snapshot at the moment control moves (sessi
 
 ## Core rules
 
-- **Anchor:** Stamp `repo`, `branch@SHA`, and timestamp at the top so the next reader can tell immediately if the codebase has moved past the snapshot.
-- **Pointers over prose:** Reference exact files, commits, PRs, issues, and ADRs by path or URL. Never duplicate code state or specs that will drift on the next commit.
+- **Anchor and disclaimer:** Stamp `repo`, `branch@SHA`, timestamp, and this one-line header note at the top of every handoff (Compact and Lossless): *"Agent-written immutable snapshot (branch@SHA). Assume the user has not read every line: brief the user in plain language as you go, distill only what the next task needs, and verify external claims against primary sources."*
+- **Pointers over prose:** Reference exact files, commits, PRs, issues, ADRs, and primary URLs/docs for external frameworks by path or URL rather than paraphrasing them from memory or duplicating code state that will drift on the next commit.
 - **Record what lost:** Include `Decisions + rejected options` (git diffs show what shipped, never what was rejected and why).
 - **Redact secrets:** Strip API keys, tokens, passwords, and private credentials.
 - **Output location:** Save to the OS temp directory (not inside the repo working tree) and link the path in chat.
@@ -21,7 +21,7 @@ Generate a disposable, **immutable** snapshot at the moment control moves (sessi
 
 ~1-page packet tailored to the next receiver (if the user passed an argument, scope the packet to that focus):
 
-1. **Anchor:** `repo`, `branch@SHA`, timestamp, and note: *"Immutable snapshot - verify against current git state; regenerate instead of editing."*
+1. **Anchor:** `repo`, `branch@SHA`, timestamp, and the header disclaimer above (verify against current git state; regenerate instead of editing).
 2. **Goal and acceptance checks:** What is being built and how to verify it.
 3. **Decisions and rejected options:** Settled choices plus what was rejected and why.
 4. **Pointers:** Exact file paths, commits, PR/issue URLs, and artifacts.
