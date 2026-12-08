@@ -13,6 +13,11 @@ Edit text to remove AI patterns.
 1. Scan for the patterns below.
 2. Rewrite. Preserve meaning, match intended tone.
 
+### Modes
+
+- **Full (default):** Cut AI tells, filler, and wordiness aggressively while preserving meaning.
+- **Light (`light` / lossless):** Remove AI tells, stock phrasing, and disallowed punctuation only (em dashes, interpuncts, clichés). Do not compress content, shorten explanations, or strip academic/technical rigour.
+
 ## Patterns to detect and fix
 
 Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.

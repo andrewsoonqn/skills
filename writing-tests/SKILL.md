@@ -1,6 +1,11 @@
-# Test Quality Bar
+---
+name: writing-tests
+description: Spec-enforcing test bar and anti-patterns. Use when writing, editing, or reviewing automated tests.
+---
 
-Load this reference during code review whenever the diff adds, edits, or removes tests, or changes behavior that may need a regression check.
+# Writing Tests (Test Quality Bar)
+
+Load this skill whenever writing, editing, removing, or reviewing automated tests.
 
 ## Spec-enforcing requirement
 
@@ -11,9 +16,9 @@ New unit or integration tests earn their keep only when their expected outcomes 
 3. An external contract (API schema, protocol, wire format, or persisted state).
 4. A reproduced bug.
 
-Flag any new test whose expected outcome is inferred from the implementation rather than one of those four sources. Also flag when implementation and tests share an unsupported assumption (for example, the spec says "retry failed requests" and both code and tests hardcode exactly three retries).
+Flag or avoid any new test whose expected outcome is inferred from the implementation rather than one of those four sources. Also avoid shared unsupported assumptions between implementation and tests (for example, the spec says "retry failed requests" and both code and tests hardcode exactly three retries).
 
-## Patterns to flag
+## Patterns to avoid or flag
 
 - **Tautological test**: Recomputes the expected value using the same logic as the code under test, or asserts that a mock returns what the test configured it to return. -> Replace with a fixed spec-derived expectation at a real boundary, or delete the test.
 - **Implementation-coupled test**: Mocks internal collaborators, calls private methods, or asserts internal call order or side channels (such as querying internal storage instead of the public interface) so the test breaks on a behavior-preserving refactor. -> Test through the public seam, or delete if a higher-level test already covers the behavior.
