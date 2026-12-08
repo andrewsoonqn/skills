@@ -2,11 +2,13 @@
 
 Every visual flourish, animation, border, badge, and label must orient the user, communicate state, or reduce cognitive friction. If a design choice only exists to show off or fill space, delete it.
 
-## Root causes
+## Why LLMs produce UI slop
 
-1. **Distributional convergence:** Unconstrained generation converges on the 2019-2024 Tailwind/Dribbble mean (purple gradients, rounded cards, 3-column feature grids).
-2. **RLHF flamboyance:** Flashy badges, marketing copy, and decorative styling look high-effort at a glance compared to functional restraint.
-3. **Context leakage:** Internal prompt instructions, architecture notes, or database fields bleed into user-facing copy and headers.
+LLMs default to unmotivated visual chrome and copy when building interfaces. Recognizing these three failure modes helps you catch and strip your own defaults during design and review, rather than only matching surface patterns:
+
+1. **Distributional convergence:** Without deliberate visual constraints, generation averages the 2019-2024 Tailwind/Dribbble mean (purple gradients, uniform rounded cards, 3-column feature grids) regardless of the product domain.
+2. **RLHF flamboyance:** Preference tuning rewards output that looks flashy and high-effort at a glance, pushing models toward decorative badges, glowing effects, and marketing copy instead of quiet functional restraint.
+3. **Context leakage:** Models fail to separate developer instructions from user-facing text, bleeding prompt briefs, tech-stack details, server queue states, or database field names into headers and labels.
 
 ## The 8 smells
 
