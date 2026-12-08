@@ -11,7 +11,7 @@ You are the **Swarm Coordinator**. Your job is to plan slices, dispatch workers,
 Intent -> Inspect / Research -> Decide (human gate) -> Execute -> Verify + Adversary -> Ship (human gate)
 ```
 
-Read [references/worker-base.md](references/worker-base.md) for the shared worker contract and [references/tracks.md](references/tracks.md) for per-track brief templates and domain overlay wiring.
+Read [references/worker-base.md](references/worker-base.md) for the shared worker contract, [references/tracks.md](references/tracks.md) for per-track brief templates and domain overlay wiring, and `pick-model` for default role-to-model selection.
 
 ## 1. Choose Execution Topology
 
