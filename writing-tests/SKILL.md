@@ -5,7 +5,7 @@ description: Spec-enforcing test bar and anti-patterns. Use when writing, editin
 
 # Writing Tests (Test Quality Bar)
 
-Load this skill whenever writing, editing, removing, or reviewing automated tests.
+Load this skill whenever writing, editing, removing, or reviewing automated tests. For non-deterministic LLM apps, agents, or skills, use `llm-evals` instead.
 
 ## Spec-enforcing requirement
 
