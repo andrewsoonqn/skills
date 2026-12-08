@@ -23,13 +23,17 @@ Spawn only the tracks a task earns. Give each worker the shared contract from [w
 ### 5. Blank-Context Red-Team (`hostile` and `direction`)
 - **When to spawn:** As each worker branch finishes (async, non-blocking) or before scaling a design.
 - **Brief (`hostile`):** Pass only `<base>...HEAD`, handoff/spec path, `"Follow code-review"`, and any matching domain `REVIEW.md`. Zero implementer rationale.
-- **Brief (`direction`):** Ask *"What is the theoretical ceiling of this design vs the problem's upper bound? If perfecting it still falls short, flag a pivot."* Coordinator filters trivial nits before surfacing.
+- **Brief (`direction`):** Ask *"What is the theoretical ceiling of this design vs the problem's upper bound? If perfecting it still falls short, flag a pivot."* Orchestrator filters trivial nits before surfacing.
 
 ## Domain Overlays (How to Attach)
 
 Attach an overlay to a worker brief only when that worker's slice touches the domain:
 
 - **UI slice:** Tell the worker to follow `frontend-design` and `walkthrough`, and pass `frontend-design/REVIEW.md` + captured screenshots to its blind reviewer.
-- **Demo / deadline slice:** Tell the worker to follow `hackathon`, and pass `hackathon/REVIEW.md` to its reviewer before demoing.
+- **Demo / deadline slice:** Build the decisive interaction first, wire the shortest end-to-end path through the riskiest real dependency, and keep seeded/mocked data visibly distinct from live results. Before demoing or submitting, pass these four readiness checks to the blind reviewer:
+  1. Decisive interaction works end-to-end from a fresh start without hidden manual setup.
+  2. Mocked or seeded data is visibly distinct from live results and nothing unverified is claimed as live.
+  3. Error states degrade cleanly during a live demo.
+  4. Pitch, slides, and status labels (`demo`, `ready for review`, `merged`, `live`) match what actually works right now.
 - **Hard bug / perf regression:** Tell the worker to follow `matt-diagnosing-bugs` before editing.
 - **Metric optimization:** Delegate the outer convergence loop to `goal-loop` (which calls `swarm` per cohort and uses `goal-loop/REVIEW.md`).

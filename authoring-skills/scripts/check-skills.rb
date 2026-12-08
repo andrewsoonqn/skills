@@ -39,7 +39,7 @@ Dir.glob(File.join(root, "*", "{SKILL,REVIEW}.md")).sort.each do |path|
     errors << "#{folder}/#{File.basename(path)}: broken relative link #{link}" unless File.exist?(target)
   end
 
-  retired = /\b(TASK\.md|start-build|matt-handoff|to-brief|agent-tasks|ahma-patterns|t3-interaction)\b|## (Blockers|Taste)\b/
+  retired = /\b(TASK\.md|start-build|matt-handoff|to-brief|agent-tasks|ahma-patterns|t3-interaction|hackathon\/REVIEW\.md)\b|## (Blockers|Taste)\b/
   if (m = text.match(retired))
     errors << "#{folder}/#{File.basename(path)}: retired term #{m[0].inspect} found"
   end
