@@ -15,8 +15,8 @@ Edit text to remove AI patterns.
 
 ### Modes
 
-- **Full (default):** Cut AI tells, filler, and wordiness aggressively while preserving meaning.
-- **Light (`light` / lossless):** Remove AI tells, stock phrasing, and disallowed punctuation only (em dashes, interpuncts, clichés). Do not compress content, shorten explanations, or strip academic/technical rigour.
+- **Light (default, lossless):** Remove AI tells, stock phrasing, and disallowed punctuation only (em dashes, interpuncts, clichés). Do not compress content, shorten explanations, or strip academic/technical rigour.
+- **Tight (`tight` / `full`):** Cut AI tells, filler, and wordiness aggressively while preserving meaning.
 
 ## Patterns to detect and fix
 
