@@ -26,15 +26,6 @@ Before starting a swarm, check two exits:
 4. **Integrate and verify:** Merge reviewed branches cleanly and run integration checks across seams.
 5. **Stay autonomous until done, then hand back:** Do not hand back on partial progress. Keep diagnosing failures, re-dispatching stalled workers, and routing around non-blocking issues until every agreed acceptance check and blind review gate passes, or a genuine user-only blocker halts all remaining work. Only then hand back the merge/deploy call with diffs, verification results, and any routed-around blockers.
 
-## Orchestrator Guidelines (Use Judgment, Not Rigid Rules)
-
-- **No invented constraints:** Worker briefs carry only requirements, guidelines, and boundaries from the user, the discussion, or documents the user has reviewed. Never invent extra rules or dictate how an executor splits internal work.
-- **Spec-skepticism:** When handing a planner-written spec to an executor, warn that another model wrote it so details may contain slop; have the executor inspect the repo and confirm understanding first.
-- **No sandbagging:** Never tell workers to conserve tokens. Prefer spawning small parallel reader subagents (a few files each + one judge) over writing fragile one-off parser scripts.
-- **Paired opposite-failure tendencies:** Avoid drifting into documenting every detail or fixing 1-in-a-quadrillion edge cases, and avoid dropping a promising direction after one weak try caused by a bug.
-- **No workarounds:** If a tool, secret, or dependency is missing and cannot be fixed cleanly, ask the user instead of inventing convoluted workarounds.
-- **Fresh-session dump on stall:** If progress stalls or context pollutes, dump current state and raw evidence with `handoff --lossless` and start a fresh session.
-
 ## Verify
 
 - Orchestrator delegated parallel slices instead of doing heavy implementation inline.
