@@ -22,6 +22,16 @@ Before publishing a PR, use the user's title and opening line verbatim when supp
 Keep the rendered description within 1.5–2 pages, including code blocks and images. Prefer shorter when sufficient. Link to supporting detail instead of repeating it. Leave PR paragraphs and bullets unwrapped.
 
 
+## Watch to Mergeable
+
+After opening or updating a PR, automatically watch it (using the harness's PR-watch tool when available, such as `watch_pull_request`) and loop on wakes until the PR reaches a mergeable state, then stop watching and hand back the merge call (never merge unless explicitly asked):
+
+- [ ] **All CI checks green:** Every required and relevant check passes (zero failing or pending checks). Inspect logs, fix failures, verify locally, and push.
+- [ ] **All bot and human comments addressed:** For every valid finding, fix, verify, push, and reply in the original thread with one sentence stating what changed, the commit SHA, and how it was verified. For false positives, reply concisely with concrete evidence.
+- [ ] **Never mark or claim resolved:** Do not write "Resolved" or click "Resolve conversation" on review threads. Leave resolving strictly to the reviewer (bot or human).
+- [ ] **No merge conflicts:** Rebase or update cleanly against the base branch and re-verify if conflicts appear.
+- [ ] **PR description current:** Summary, verification results, UI media/walkthrough (when applicable), and limitations match the final pushed commit.
+
 ## References
 
 - PR template and retained template structure: [references/template.md](references/template.md)
