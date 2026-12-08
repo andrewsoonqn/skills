@@ -1,12 +1,12 @@
 ---
 name: dream
-description: Periodic maintenance pass that audits recent sessions, deduplicates skills and AGENTS.md, and prunes stale agent-tasks files for approval.
+description: Periodic maintenance pass that audits recent sessions and deduplicates or prunes stale rules in skills and AGENTS.md for approval.
 disable-model-invocation: true
 ---
 
 # Dream (Periodic Config and Skill Prune)
 
-Run a bounded maintenance pass (weekly or monthly) over `~/.agents/skills/`, `~/.agents/AGENTS.md`, and `~/.local/state/agent-tasks/` to prevent prose sediment. Never silently rewrite instructions: always present one reviewable diff and wait for approval.
+Run a bounded maintenance pass (weekly or monthly) over `~/.agents/skills/` and `~/.agents/AGENTS.md` to prevent prose sediment. Never silently rewrite instructions: always present one reviewable diff and wait for approval.
 
 ## 1. Gather Recent Signal
 
@@ -22,7 +22,7 @@ Group findings into four short lists with reference codes:
 - **Enforce in code:** rules that belong in a repo linter, type check, test, or skill script instead of prose.
 - **Add or tune skill:** recurring non-code workflows or preferences -> draft or edit a skill (following `authoring-skills`).
 - **Merge / Deduplicate:** overlapping rules across `AGENTS.md` and skills.
-- **Prune:** stale, superseded, or no-op rules, plus task files older than 30 days under `~/.local/state/agent-tasks/` (`find ~/.local/state/agent-tasks -type f -mtime +30`).
+- **Prune:** stale, superseded, or no-op rules.
 
 ## 3. Apply Only After Approval
 

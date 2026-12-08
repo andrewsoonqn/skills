@@ -19,7 +19,7 @@ Before starting a swarm, check two exits:
 - Small or tightly coupled work -> do not swarm, work inline.
 - Quantitative metric to optimize across generations -> switch to `goal-loop` (which calls `swarm` per cohort).
 
-1. **Lock scope and interfaces:** If scope and acceptance checks (`Done when`) are not settled yet, run `start-build` first before dispatching workers. Define clean slice boundaries so workers do not collide on shared files.
+1. **Lock scope and interfaces:** Settle scope and acceptance checks before dispatching workers (follow `AGENTS.md` Task start). Define clean slice boundaries so workers do not collide on shared files, and update the PR description or touched docs at milestones from `git diff` plus settled decisions.
 2. **Dispatch parallel tracks:** Spawn only the tracks the task earns (`research`, `implement`, `sanity-check`, `moonshot`, `red-team`), using `vercel-board` when tracking multi-task queues. Compose every worker brief from three parts:
    `references/worker-base.md` + track template (`references/tracks.md`) + domain overlay (only if the slice touches UI, demo, or a hard bug).
 3. **Gate merges with blind async review:** As each worker branch finishes, spawn a fresh, blank-context async review subagent passing **only** `<base>...HEAD`, the task-file/spec path, `"Follow code-review"`, and any matching domain `REVIEW.md` (`frontend-design/REVIEW.md` + captured screenshots for UI, `goal-loop/REVIEW.md` for metric loops, `hackathon/REVIEW.md` for demos), with zero implementer rationale or parent chat history. Keep other workers and tracks moving with no global barrier; gate only the merge of that branch on its reviewer returning. Follow `code-review`'s convergence rules for fix rounds.
@@ -33,7 +33,7 @@ Before starting a swarm, check two exits:
 - **No sandbagging:** Never tell workers to conserve tokens. Prefer spawning small parallel reader subagents (a few files each + one judge) over writing fragile one-off parser scripts.
 - **Paired opposite-failure tendencies:** Avoid drifting into documenting every detail or fixing 1-in-a-quadrillion edge cases, and avoid dropping a promising direction after one weak try caused by a bug.
 - **No workarounds:** If a tool, secret, or dependency is missing and cannot be fixed cleanly, ask the user instead of inventing convoluted workarounds.
-- **Fresh-session dump on stall:** If progress stalls or context pollutes, dump current state and raw evidence with `to-brief` and start a fresh session.
+- **Fresh-session dump on stall:** If progress stalls or context pollutes, dump current state and raw evidence with `handoff --lossless` and start a fresh session.
 
 ## Verify
 

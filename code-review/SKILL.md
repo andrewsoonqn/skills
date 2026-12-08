@@ -13,9 +13,8 @@ Read-only review of a diff against its spec, test-quality bar, and concrete fail
 
 1. Resolve the review target: a commit range (`git diff <base>...HEAD` and `git log <base>..HEAD --oneline`), a PR diff, or uncommitted changes (`git diff` plus untracked files). Confirm the ref resolves and the diff is non-empty before reviewing.
 2. Locate the spec in order:
-   1. The session task file path (`~/.local/state/agent-tasks/...`) passed in the brief (or `TASK.md` at repo root if present).
-   2. A spec path, PR description, or issue reference named by the user or in commit messages.
-   3. A matching doc under `docs/` or `specs/`.
+   1. A handoff, user brief, PR description, or issue reference passed in the prompt or commit messages.
+   2. A matching doc under `docs/` or `specs/`.
    If no spec exists, note `No spec available` and still check diff coherence and scope creep.
 3. Read repo rules (`AGENTS.md`, `CONVENTIONS.md`, `LANDMINES`) if present. Documented repo rules override generic heuristics.
 
@@ -24,7 +23,7 @@ Read-only review of a diff against its spec, test-quality bar, and concrete fail
 Keep the review strictly read-only: inspect files, diffs, tests, and scripts directly without editing files, committing, or pushing. Read the actual changed code and tests rather than relying on PR summaries or implementer claims. Run all three axes yourself without nesting subagents.
 
 - **Spec and scope**: Check for missing or partial requirements, unasked behavior (scope creep), wrong implementations, and new tests whose expected outcomes assume details the spec never stated (catching code and tests agreeing on the same wrong interpretation). Quote the exact spec line for each finding.
-- **Test quality**: When the diff adds, modifies, or omits tests, read [`references/test-quality.md`](references/test-quality.md). Flag tautological, implementation-coupled, or redundant tests, and verify that meaningful negative, security, and concurrency regressions stay intact.
+- **Test quality**: When the diff adds, modifies, or omits tests, read [`references/test-quality.md`](references/test-quality.md). Flag tautological, implementation-coupled, or redundant tests, deterministic requirements left untested, or judgment/visual criteria forced into synthetic unit tests, and verify that meaningful negative, security, and concurrency regressions stay intact.
 - **Adversarial and reliability**: Hunt concrete bugs at async/state lifecycles, system boundaries, error paths, and security seams. Read [`references/adversarial-checklist.md`](references/adversarial-checklist.md) for boundary and lifecycle probes.
 - **Domain reviewer (`<skill>/REVIEW.md`)**: If the change touches a domain whose skill ships a sibling `REVIEW.md` (such as `~/.agents/skills/frontend-design/REVIEW.md` for UI screenshots/video, `goal-loop/REVIEW.md` for metric loops, or `hackathon/REVIEW.md` for demos), load and apply that rubric too.
 

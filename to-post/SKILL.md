@@ -12,7 +12,7 @@ This skill is manual. Do not start it unasked, and never push it.
 
 ## When to offer it
 
-After `to-brief` finishes, if the brief shows a real workflow change (not a one-off fix), offer this skill once, phrased like: "do you want to ...? i can talk about <concise toc>". Offer it only once. If they say no or ignore it, stop. Do not offer it when the brief has no lasting workflow change.
+After `handoff --lossless` finishes, if the brief shows a real workflow change (not a one-off fix), offer this skill once, phrased like: "do you want to ...? i can talk about <concise toc>". Offer it only once. If they say no or ignore it, stop. Do not offer it when the brief has no lasting workflow change.
 
 ## 1. Mine for concrete moments
 

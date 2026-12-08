@@ -6,7 +6,7 @@ Load this reference during code review whenever the diff adds, edits, or removes
 
 New unit or integration tests earn their keep only when their expected outcomes come from:
 
-1. An explicit requirement in `TASK.md`, an issue, or a spec.
+1. An explicit requirement in the user brief, handoff, issue, or spec.
 2. A user-provided example.
 3. An external contract (API schema, protocol, wire format, or persisted state).
 4. A reproduced bug.
