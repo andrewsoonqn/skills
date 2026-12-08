@@ -20,3 +20,9 @@ This checkout is a personal fork of `pingdotgg/t3code` (`upstream`) pushed to `a
 2. Rebase each active feature branch onto `main` (or restack with `git rebase --update-refs`).
 3. Rebuild `fork/live` from the rebased feature branches.
 4. Drop any feature branch once upstream ships an equivalent fix.
+
+## Local UI iteration
+
+From the fork checkout, run `npm run dev:desktop` for desktop UI changes or `npm run dev:web` for web-only changes. Keep the dev server running so Vite reloads edits without a DMG rebuild.
+
+Once the UI is ready to install, run `/Users/andrewsoon/dev/t3code-fork-update/update.sh --local --restart` to build the local fork and restart `T3 Code (Beta).app`.
