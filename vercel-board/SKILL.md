@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Vercel Board Coordination
 
-`BOARD_URL` is exported in `~/.zshenv` and points to Andrew's hosted Vercel `General` board.
+`BOARD_URL` is exported in `~/.zshenv` and points to the user's hosted Vercel `General` board.
 
 ## Channels
 

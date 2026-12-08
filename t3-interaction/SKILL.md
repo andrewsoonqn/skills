@@ -9,7 +9,7 @@ Keep plans, options, comparisons, diagrams, explanations, and missing decisions 
 
 ## When to use inline HTML
 
-Use `html_preview` -> `html_render` **only** when showing **specific UI component designs** that Andrew needs to visually compare and pick from.
+Use `html_preview` -> `html_render` **only** when showing **specific UI component designs** that the user needs to visually compare and pick from.
 
 ## Rules for inline component previews
 
@@ -17,4 +17,4 @@ Use `html_preview` -> `html_render` **only** when showing **specific UI componen
 - Do not include "copy choice", "select option", or form-submit buttons (they often break and page interactions do not message the agent).
 - Build one self-contained page with inline CSS/JS using the product's real visual style and representative data.
 - Preview with `html_preview`, inspect the rendered image and console for clipping or broken states, then publish with `html_render` at the preview height.
-- Ask Andrew to reply in chat with his chosen option label (for example, `B`).
+- Ask the user to reply in chat with their chosen option label (for example, `B`).

@@ -1,6 +1,6 @@
 # Hackathon UI kit
 
-Use the existing product system first. For a new desktop web demo without one, start with Saga's neutral dark surfaces, Instrument Sans for headings and controls, and a shared radius scale. Keep semantic roles (background, foreground, muted, border, primary, destructive) stable. Swap palette and type together when the brief points elsewhere. These are defaults, not Andrew's universal preferences.
+Use the existing product system first. For a new desktop web demo without one, start with Saga's neutral dark surfaces, Instrument Sans for headings and controls, and a shared radius scale. Keep semantic roles (background, foreground, muted, border, primary, destructive) stable. Swap palette and type together when the brief points elsewhere. These are defaults, not universal preferences.
 
 | Decision | Starting point | When to depart |
 | --- | --- | --- |

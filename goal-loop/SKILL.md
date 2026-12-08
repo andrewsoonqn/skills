@@ -21,7 +21,7 @@ Outer convergence harness for metric-driven optimization. Calls `swarm` to run p
 
 ## Phase 2: Cohort Loop (Swarm Inside the Loop)
 
-Repeat until target is met, ceiling is hit, or Andrew stops the run:
+Repeat until target is met, ceiling is hit, or the user stops the run:
 
 1. **Ideate + Ceiling Check:** Run a dedicated **Ideator** subagent (reading profiling output, prior failures, and papers) to seed diverse hypotheses, plus a **Direction** check: *"What is the theoretical ceiling of the current design vs the problem's upper bound? If perfecting it still falls short, pivot."*
 2. **Parallel Isolated Cohort:** Use `swarm` to run each hypothesis in its own isolated worktree. Drop weak probes fast. Explicitly allow **non-monotonic jumps** (high-upside ideas that temporarily break correctness, then repair backward).
@@ -35,7 +35,7 @@ Repeat until target is met, ceiling is hit, or Andrew stops the run:
 
 ## Phase 3: Operator Stays Above the Loop
 
-- Escalate to Andrew only for metric changes, theoretical-ceiling pivots, missing tools/secrets (no workarounds), or final submission/merge calls.
+- Escalate to the user only for metric changes, theoretical-ceiling pivots, missing tools/secrets (no workarounds), or final submission/merge calls.
 - If stalled or context-polluted, dump current state + `experiments.jsonl` summary to a file and start a fresh session.
 
 ## Verify
