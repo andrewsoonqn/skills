@@ -52,9 +52,9 @@ Rules for questions:
 - Stop as soon as you can write a `TASK.md` that is good enough to build from. Do not grill to completion.
 - Record the questions and answers in `Open questions` in `TASK.md`, not only in chat.
 
-### 3. Write TASK.md, then build
+### 3. Write the task file, then build
 
-Write `TASK.md` at the repo root of the current branch or worktree:
+Write the task file to a unique session-scoped path outside the repo: `~/.local/state/agent-tasks/<YYYY-MM-DD>-<slug>-<short-id>.md`. Link the path once in chat and pass it explicitly in any subagent or reviewer brief so concurrent sessions in the same checkout never collide.
 
 ```md
 # TASK: <name>
@@ -87,9 +87,9 @@ What it should do and for whom, plus references (links, screenshots, examples).
 
 Omit `Steps` and `Decisions` unless they apply. Build against `TASK.md`, and verify every `Done when` item using its stated check before calling the work done.
 
-## One TASK.md per branch or worktree
+## Session-scoped task files
 
-Keep one `TASK.md` per branch or worktree with no task IDs (the branch name is the ID). `TASK.md` is globally gitignored (`~/.config/git/ignore`) and deleted before merging.
+Keep task files under `~/.local/state/agent-tasks/` (one unique file per session, outside the repo so it never dirties `git status` or collides with other threads in the same checkout). Old files (>30 days) are pruned by `/dream`.
 
 ## Related skills
 

@@ -13,7 +13,7 @@ Read-only review of a diff against its spec, test-quality bar, and concrete fail
 
 1. Resolve the review target: a commit range (`git diff <base>...HEAD` and `git log <base>..HEAD --oneline`), a PR diff, or uncommitted changes (`git diff` plus untracked files). Confirm the ref resolves and the diff is non-empty before reviewing.
 2. Locate the spec in order:
-   1. `TASK.md` at repo root (`Done when`, `Out of scope`, `Rules / constraints`).
+   1. The session task file path (`~/.local/state/agent-tasks/...`) passed in the brief (or `TASK.md` at repo root if present).
    2. A spec path, PR description, or issue reference named by the user or in commit messages.
    3. A matching doc under `docs/` or `specs/`.
    If no spec exists, note `No spec available` and still check diff coherence and scope creep.

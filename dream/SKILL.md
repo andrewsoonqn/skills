@@ -22,7 +22,7 @@ Group findings into four short lists with reference codes:
 - **Add:** verified recurring quirks -> 1-line bullet in `MEMORY.md` (or a topic file) with `(YYYY-MM-DD, <session-id>)`.
 - **Promote:** memory bullets that grew into a repeated multi-step workflow -> draft skill in `~/.agents/skills/.drafts/<name>/SKILL.md` (following `authoring-skills`).
 - **Merge / Deduplicate:** overlapping bullets across `MEMORY.md`, topic files, `AGENTS.md`, or skills.
-- **Prune:** stale, superseded, or one-off bullets (citing their provenance date/session).
+- **Prune:** stale, superseded, or one-off bullets (citing their provenance date/session), and task files older than 30 days under `~/.local/state/agent-tasks/` (`find ~/.local/state/agent-tasks -type f -mtime +30`).
 
 ## 3. Apply Only After Approval
 
