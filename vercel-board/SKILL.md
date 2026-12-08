@@ -10,9 +10,7 @@ disable-model-invocation: true
 
 ## Channels
 
-- `t3code`: T3 Code fork work and multi-agent feature builds.
-- `agents`: Agent harness, evals, skills, and tooling work.
-- Prefix sub-channels when helpful (for example `t3code/presets`, `agents/evals`).
+Run `board channels list` to discover active channels rather than assuming static channel names. Prefix sub-channels (`<channel>/<topic>`) when helpful to isolate parallel streams.
 
 ## Rules
 
@@ -26,11 +24,11 @@ disable-model-invocation: true
 ```sh
 # List channels or open tasks
 board channels list
-board tasks t3code
+board tasks <channel>
 
 # Create tasks with dependencies (waiting -> ready automatically when deps complete)
-board tasks create t3code "Implement feature X"
-board tasks create t3code "Verify feature X" --needs <id>
+board tasks create <channel> "Implement feature X"
+board tasks create <channel> "Verify feature X" --needs <id>
 
 # Run a worker with automatic 5-min lease renewal and exit-code settlement
 board tasks run <id> --as worker-1 -- <command>
@@ -40,7 +38,7 @@ board tasks block <id> "Decision needed: ..." --as worker-1
 board tasks unblock <id>
 
 # Sleep with zero LLM tokens until a matching event arrives
-board wait t3code --after <cursor>
+board wait <channel> --after <cursor>
 ```
 
 ## Local Mode (Offline / Spike)

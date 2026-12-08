@@ -4,23 +4,7 @@ Andrew's calendar is a working document he reads on a phone, often while
 walking somewhere. An event earns its place by answering one question fast:
 *what do I do now, and where.* Everything below serves that.
 
-Primary calendar: `andrewsoonqn@gmail.com`. Every one of his calendars is
-set to `Asia/Kuala_Lumpur` - same UTC+8 offset as Singapore, so nothing
-shifts, but write `Asia/Kuala_Lumpur` unless the event genuinely happens
-elsewhere. See **Time and timezone**; it is not automatic.
-
-His calendars, and what belongs on each:
-
-| Calendar | For |
-|---|---|
-| `andrewsoonqn@gmail.com` | Personal, default, anything uncategorised |
-| `NUSWS` (`de8465...`) | Band: rehearsals, concerts, sectionals, FOP |
-| `NUS Classes` (`7b1dec...`) | Academic: lectures, deadlines, CourseReg |
-| `AHMA` (`e9fca6...`) | Family |
-| `Craters` (`07fef5...`) | Craters work |
-
-Two are read-only imports and should never be written to: `ANDREW SOON
-QIAN Calendar (Canvas)` and `Calendar` (`ouuclj...`), both UTC.
+Primary calendar: `andrewsoonqn@gmail.com` (default for personal and uncategorized events). Discover all other calendars and their IDs live via `list_calendars` rather than relying on a static list. Never write to read-only or imported UTC calendars (such as Canvas feeds). Every writable calendar uses `Asia/Kuala_Lumpur` (same UTC+8 offset as Singapore); write `Asia/Kuala_Lumpur` unless the event genuinely happens elsewhere. See **Time and timezone**; it is not automatic.
 
 ## The loop
 

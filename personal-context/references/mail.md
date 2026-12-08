@@ -14,7 +14,7 @@ Reading works off Mail.app's local cache and the Gmail API — no tokens needed 
 ```bash
 osascript ~/.agents/skills/personal-context/scripts/list-messages.applescript "Exchange" "Inbox" 12
 ```
-NUS mailboxes: Inbox, Course Registration, Financial, Scholarship, Accommodation, SoC, NUSC, Promos, Library, Sent Items, Junk Email, etc. (run `list-mailboxes` below to refresh).
+Discover current NUS mailboxes live using the list-mailboxes command below rather than assuming static folder names.
 
 **NUS — search by sender/subject, read a body:**
 ```bash
