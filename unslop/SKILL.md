@@ -40,6 +40,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 17. **Title case headings.** Use sentence case.
 18. **Decorative emojis.** Remove from headings and bullets.
 19. **Curly quotes.** Replace with straight quotes.
+34. **Interpuncts (`·`).** Replace middle-dot separators with commas, slashes, parentheses, or separate sentences.
 
 ### Communication artifacts
 
@@ -48,7 +49,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 
 ### Filler
 
-23. **Filler phrases.** "In order to" becomes "To". "Due to the fact that" becomes "Because". "It is important to note that" gets deleted.
+23. **Filler phrases.** "In order to" becomes "To". "Due to the fact that" becomes "Because". Delete "It is important to note that", "worth stating plainly", "here's the honest truth", "the real tension", "carry the argument", and "load-bearing" (replace with the concrete mechanism).
 24. **Excessive hedging.** "could potentially possibly be argued that it might" becomes "may".
 25. **Generic conclusions.** "The future looks bright." State specific plans or facts.
 
