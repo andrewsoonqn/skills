@@ -5,7 +5,9 @@ description: Start a new build (feature, app, or substantial change) from a roug
 
 # Start build
 
-When the user starts a new BUILD with a rough ask, do not wait for them to remember a template, and do not start a spec-driven pipeline by default. Infer first, ask only what only they can decide, write a `TASK.md`, then build.
+When the user starts a new BUILD with a rough ask, do not wait for them to remember a template, and do not start a spec-driven pipeline by default. Infer first, ask only what only they can decide, write a session task file, then build.
+
+**Audience:** The task file is an agent-facing scratchpad for you, later sessions, and subagents—assume the user will **not** read it. Always surface the **Interpreted task**, open questions, and end-of-turn Decisions Log directly in chat.
 
 Stay quiet for one-sentence fixes, typo-level work, chores, and explicit `lightning-fast` builds of a settled spec. If they just want you to go, go.
 
@@ -28,8 +30,8 @@ Every `TASK.md` must have these sections, in this order:
 
 Optional sections, only when they apply:
 
-7. **Steps**: Only when the user asks (for example, when a hard gate is needed before a long run). Do not add by default; the agent's task/todo list already shows progress.
-8. **Decisions**: Only for task-specific direction changes. Lasting rules live in `AGENTS.md`, not here.
+7. **Steps**: Only when the user asks how you would approach the work (e.g. "how would you do it?"); once you explain the steps in chat, record them here too. Do not add by default.
+8. **Decisions**: Running scratchpad for choices the agent makes during the build (fork points, deviations, routed-around blockers), matching the end-of-turn Decisions Log in `AGENTS.md`.
 
 ## Procedure
 
