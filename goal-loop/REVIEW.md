@@ -12,4 +12,4 @@ Blank-context adversarial reviewer rubric for `goal-loop` winning candidates and
 
 ## Output
 
-Report under `## Blockers` and `## Taste` with `what you saw -> evidence -> smallest useful fix`. End with a one-line verdict (`merge`, `revise`, or `pivot`).
+Report under `## Severe` (blocks merge), `## Warnings` (verify or waive), and `## Info` (FYI / taste) with `what you saw -> evidence -> smallest useful fix`. End with a one-line verdict (`merge`, `revise`, or `pivot`).

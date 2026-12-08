@@ -19,4 +19,4 @@ Blank-context visual reviewer rubric for UI changes. Inspect the captured screen
 
 ## Output
 
-Report concisely under `## Blockers` and `## Taste` using `what you saw -> screenshot/state evidence -> smallest useful fix` (assign `F1`, `F2`, ... for 3+ findings). End with a one-line verdict (`ready` or `blocked`). Never claim untested interactions or viewports passed.
+Report concisely under `## Severe` (blocks merge), `## Warnings` (verify or waive), and `## Info` (FYI / taste) using `what you saw -> screenshot/state evidence -> smallest useful fix` (assign `F1`, `F2`, ... for 3+ findings). End with a one-line verdict (`ready` or `blocked`). Never claim untested interactions or viewports passed.

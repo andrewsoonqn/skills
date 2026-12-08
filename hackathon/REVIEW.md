@@ -11,4 +11,4 @@ Blank-context readiness reviewer rubric for `hackathon` deliverables before demo
 
 ## Output
 
-Report under `## Blockers` (breaks the live demo or misstates status) and `## Taste` with `what you saw -> evidence -> smallest useful fix`. End with a one-line verdict (`demo-ready` or `blocked`).
+Report under `## Severe` (breaks the live demo or misstates status), `## Warnings` (verify or waive), and `## Info` (FYI / taste) with `what you saw -> evidence -> smallest useful fix`. End with a one-line verdict (`demo-ready` or `blocked`).

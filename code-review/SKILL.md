@@ -5,7 +5,7 @@ description: Code review of a branch, PR, uncommitted diff, or commit range ("re
 
 # Code Review
 
-Read-only review of a diff against its spec, test-quality bar, and concrete failure modes. Report **Blockers** and **Taste** separately, grounded in exact code and spec evidence.
+Read-only review of a diff against its spec, test-quality bar, and concrete failure modes. Report **Severe**, **Warnings**, and **Info** separately, grounded in exact code and spec evidence.
 
 ## Process
 
@@ -32,20 +32,26 @@ Skip anything linters, formatters, or typecheckers already enforce, and skip int
 
 ### 3. Report findings
 
-Group output under `## Blockers` (correctness, spec breaches, security, reliability, or broken/tautological tests that mask bugs) and `## Taste` (optional maintainability or clarity suggestions). Keep the report concise (under 400 words unless the diff is large).
+Group output under three tiers (omit empty sections):
+
+- `## Severe` (blocks merge, triggers fix round): High-confidence bugs, spec breaches, security or reliability defects, untested deterministic requirements, or broken/tautological tests that mask bugs.
+- `## Warnings` (verify or waive, does not force extra fix rounds): Plausible edge-case failures, secondary test gaps, performance caveats, or risky smells.
+- `## Info` (FYI / taste, never blocks): Optional clarity, maintainability, or style notes.
+
+Keep the report concise (under 400 words unless the diff is large).
 
 - Assign stable reference codes (`F1`, `F2`, ...) when reporting three or more findings.
 - Format every item as: `what you saw -> evidence (file:line or spec quote) -> smallest useful fix`.
 - State epistemic limits explicitly: a static read-only review does not establish runtime or host proof.
-- End with a one-line verdict: counts of Blockers and Taste items, and whether the change is ready or blocked.
+- End with a one-line verdict: counts of Severe, Warnings, and Info items, and whether the change is ready or blocked.
 
 ### 4. Bound review-fix rounds
 
-Target 1-2 review-fix rounds (default one). Continue past round two only while concrete correctness or spec blockers are actively shrinking; if only taste/nits remain or two consecutive rounds fail to converge, stop and escalate the remaining findings to the coordinator (or user). On follow-up rounds, scope the review to the fix delta, prior findings, and any explicitly refuted objections so settled points are not re-raised.
+Target 1-2 review-fix rounds (default one). Continue past round two only while `Severe` findings are actively shrinking; if only `Warnings` or `Info` remain or two consecutive rounds fail to converge, stop and escalate the remaining findings to the coordinator (or user). On follow-up rounds, scope the review to the fix delta, prior findings, and any explicitly refuted objections so settled points are not re-raised.
 
 ## Verify
 
 - Fixed diff target resolved and actual changed files and tests were read directly.
 - Every finding cites concrete `file:line` or spec evidence and includes a smallest useful fix.
-- Blockers are separated from Taste, tooling-enforced nits are omitted, and unrun runtime checks are never claimed as proven.
+- Findings are separated into Severe, Warnings, and Info; tooling-enforced nits are omitted; unrun runtime checks are never claimed as proven.
 - No files were edited, committed, or pushed during the review.

@@ -32,7 +32,7 @@ Verify a change by running the actual app on the target surface and producing re
 
 ## 4. Visual Review, Report, and Setup Capture
 
-1. **Blank-context visual review (O1):** For UI changes, spawn a blank-context async reviewer passing **only** the captured screenshots/video, the `TASK.md` goal, and `~/.agents/skills/frontend-design/REVIEW.md` (no implementer rationale). Report its Blockers and Taste alongside your functional walkthrough results.
+1. **Blank-context visual review (O1):** For UI changes, spawn a blank-context async reviewer passing **only** the captured screenshots/video, the `TASK.md` goal, and `~/.agents/skills/frontend-design/REVIEW.md` (no implementer rationale). Report its Severe, Warnings, and Info findings alongside your functional walkthrough results.
 2. Present the observed results, media paths/links, and any untested gaps separately from code checks.
 3. **Post-run skill suggestion:** If no `.agents/skills/run-app/SKILL.md` existed and you had to figure out how to boot, seed, or log into the app, propose a short draft (boot command, env/seed step, login flow, target URL) and ask: `"Want me to save this as .agents/skills/run-app/SKILL.md in this repo?"`. Write it only after confirmation.
 
