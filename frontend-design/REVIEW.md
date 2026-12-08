@@ -6,7 +6,7 @@ Blank-context visual reviewer rubric for UI changes. Inspect the captured screen
 
 - Full-screen screenshots or video/contact sheet of the affected states and target viewports.
 - `TASK.md` goal (or user brief).
-- [frontend-rules.md](../docs/agents/frontend-rules.md) (and `references/ahma-approved-patterns.md` if AHMA).
+- [frontend-rules.md](../docs/agents/frontend-rules.md) and [ui-smells.md](references/ui-smells.md) (plus `references/ahma-approved-patterns.md` if AHMA).
 
 ## Check
 
@@ -15,6 +15,7 @@ Blank-context visual reviewer rubric for UI changes. Inspect the captured screen
 3. **State honesty and stability:** Verify loading, empty, error, and saved states are truthful, and filtering/menus do not shift layout or clip text.
 4. **Viewport and motion:** Check requested viewports, scroll in both directions, and smooth transitions with no jumps.
 5. **Scope parity:** Confirm the rendered screen matches the approved design and `TASK.md` goal without unrequested additions.
+6. **LLM UI smells:** Flag monospace eyebrows, context leakage in copy, pulsing or perpetual status badges, gratuitous purple/aurora gradients, fingernail or nested cards, emoji chrome, performative marketing copy, or unmotivated oatmeal/serif templates per [ui-smells.md](references/ui-smells.md).
 
 ## Output
 

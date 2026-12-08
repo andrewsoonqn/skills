@@ -16,6 +16,8 @@ Apply these within the requested scope and existing design system. These rules d
 - Avoid Liquid Glass, new hand-drawn decorations, and liquid/sloshing gauges. Do not add new illustrative art unless explicitly requested; existing product artwork can remain. Do not overuse progress bars.
 - Motion must not jump, snap unexpectedly, reflow content over text, or obscure controls. Check entrances and exits and scroll both down and back up.
 - Preserve honest state semantics. Do not show an action as complete when it failed, is pending, or still needs approval.
+- Show status badges only for exceptional or dynamic states (such as disconnected, error, or syncing), not perpetual default states (such as active, live, or verified), and animate only for in-flight background work.
+- Keep UI copy literal and user-centered: strip tech-stack or prompt leakage (build tools, client-side processing, queue state, DB field names), marketing fluff, hints that repeat button labels, monospace eyebrow tags, and emojis in controls or headings (use one consistent icon set only when it adds clarity).
 
 ## Shared behavior
 
