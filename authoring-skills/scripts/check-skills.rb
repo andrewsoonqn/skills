@@ -1,0 +1,49 @@
+#!/usr/bin/env ruby
+# Validate YAML frontmatter, folder-name match, descriptions, and relative links
+# across SKILL.md and REVIEW.md files under a skills root (default: ~/.agents/skills).
+
+require "yaml"
+
+root = ARGV[0] || File.expand_path("~/.agents/skills")
+errors = []
+checked = 0
+
+Dir.glob(File.join(root, "*", "{SKILL,REVIEW}.md")).sort.each do |path|
+  checked += 1
+  folder = File.basename(File.dirname(path))
+  text = File.read(path)
+
+  if path.end_with?("/SKILL.md")
+    if text =~ /\A---\n(.*?)\n---/m
+      begin
+        fm = YAML.safe_load($1)
+        if !fm.is_a?(Hash)
+          errors << "#{folder}/SKILL.md: frontmatter must be a YAML mapping"
+        else
+          errors << "#{folder}/SKILL.md: name #{fm["name"].inspect} != folder #{folder.inspect}" unless fm["name"] == folder
+          errors << "#{folder}/SKILL.md: empty description" if fm["description"].to_s.strip.empty?
+        end
+      rescue => e
+        errors << "#{folder}/SKILL.md: invalid YAML (#{e.message})"
+      end
+    else
+      errors << "#{folder}/SKILL.md: missing YAML frontmatter"
+    end
+  end
+
+  text.scan(/\[[^\]]+\]\(([^)]+)\)/).flatten.each do |link|
+    next if link.start_with?("http://", "https://", "#")
+    clean = link.split("#", 2).first
+    next if clean.empty?
+    target = File.expand_path(clean, File.dirname(path))
+    errors << "#{folder}/#{File.basename(path)}: broken relative link #{link}" unless File.exist?(target)
+  end
+end
+
+if errors.empty?
+  puts "OK: checked #{checked} files under #{root} (zero YAML or link errors)"
+  exit 0
+else
+  errors.each { |e| warn "FAIL: #{e}" }
+  exit 1
+end
