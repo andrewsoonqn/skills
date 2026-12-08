@@ -5,37 +5,32 @@ description: Design and build evals, offline benchmarks, and multi-turn simulati
 
 # LLM Evals
 
-Evaluate non-deterministic LLM apps, agents, and skills with two complementary tiers: live multi-turn simulations for end-to-end trajectories, and frozen model-free offline benchmarks for fast CI checks.
+Build evaluations for non-deterministic LLM behavior using two complementary tiers: live multi-turn simulations for end-to-end trajectories, and frozen model-free offline benchmarks for fast CI checks. Read [references/architecture.md](references/architecture.md) for the generic spec/case schema, runner lifecycle, and blind dataset rules before implementing.
 
-## 1. Due Diligence First
+## 1. Due Diligence Before Writing Eval Code
 
-Inspect the actual prompts, tool schemas, routing code, and runtime logs before writing eval code:
+Inspect the actual prompts, tool schemas, routing code, and runtime logs first (never guess). Present a short audit before building:
 
-- **Specs:** Define testable behavioral requirements covering trigger precision (when it should and should not activate), multi-turn state carry-over, refusal/abstention/isolation boundaries, and latency or cost budgets.
-- **Deterministic `checks` vs LLM `judge`:** Assert everything verifiable from state in code (tool calls and arguments, DB rows, file diffs, HTTP requests, exit codes, actual model ID, latency). Use an LLM judge only for natural-language judgment.
-- **Observability gaps:** Identify anything that would force a judge to guess from a transcript and instrument it first so checks do not flake as `unverifiable`.
-- **Parity and CI boundary:** Pin exact production models, temperature, prompts, and tool schemas. Keep ordinary CI free and deterministic (spec-to-case integrity checks, runner unit tests with fakes, offline benchmarks); run live model simulations on demand against preview/staging.
+1. **Behavioral specs:** List concrete testable requirements (`id` + 1-sentence `statement`), covering trigger precision (when it should and should not activate), multi-turn/stateful carry-over, refusal/abstention/isolation boundaries, and latency or cost budgets.
+2. **Deterministic `checks` vs LLM `judge`:** Never use an LLM judge for anything verifiable from state (tool calls and arguments, DB rows, file diffs, HTTP requests, exit codes, provider metadata, latency). Reserve LLM grading strictly for natural-language judgment.
+3. **Observability gaps:** Identify every check that would force a judge to guess from a transcript (which model ran, raw tool arguments, async job completion). Add the missing runtime instrumentation first so checks do not flake as `unverifiable`.
+4. **Production parity and CI boundary:** Pin exact production models, temperature, prompts, and tool schemas. Keep ordinary CI free and deterministic (schema/catalog checks + offline benchmarks); run live model simulations on demand against preview/staging.
 
-## 2. Two Eval Tiers
+## 2. Choose the Eval Tier(s)
 
-- **Tier 1 (Multi-turn simulations):** Pair a goal-driven mock persona (not a rigid script) with deterministic final-state `checks` and an LLM `judge`.
-  - Measure **consistency** (`pass^k` or strict `K/N` thresholds, `100%` for safety/isolation invariants) rather than `pass@k` ("worked once in k tries").
-  - Treat `unverifiable` verdicts as `fail` (an evidence-capture bug, not a reason to weaken the rubric).
-  - Isolate ephemeral test state per run, capture full turn/tool/timing evidence, and support re-grading saved runs before re-running live calls.
-  - Continuously convert real production or dogfooding failures into permanent regression cases.
-- **Tier 2 (Offline component benchmarks):** For repeatable sub-mechanisms (retrieval, routing, classification, trigger matching):
-  - **Two-stage blind query generation:** Generate fixtures/histories and test queries in separate prompts so the query generator never sees the fixture and phrasing cannot leak.
-  - **Slice coverage:** Report per-slice scores (`direct`, `paraphrase_synonym`, `filter_or_constraint`, and 15-20% `unanswerable_or_negative` scoring refusal and false-positive rates) so averages do not hide regressions.
-  - **Strict dev vs blind held-out split:** Tune on the dev set, but generate a separate blind held-out set without visibility into heuristics or thresholds and report held-out scores for merge decisions.
+- **Tier 1 (Spec-driven end-to-end simulations):** Use when multi-turn or multi-step behavior can take multiple valid paths. Pair a persona-driven simulator with deterministic `checks` and an LLM `judge`, repeat runs (`runs: N`, `pass: K/N`, using `100%` for safety/isolation invariants), treat `unverifiable` as `fail` (an evidence-capture bug), and support `--regrade` on saved runs.
+- **Tier 2 (Deterministic offline component eval):** Use for repeatable sub-mechanisms (retrieval, routing, classification, skill trigger matching). Generate queries in **two blind stages** (query generator never sees the fixture/history) so phrasing does not leak, include a 15-20% negative/unanswerable slice, and enforce a strict **dev/tuning set vs blind held-out set** split (never claim an improvement from a dev score).
 
-## 3. Guardrails
+## 3. Operational Guardrails
 
-- Measure p50/p95 latency from the real deployment or preview host, not only localhost.
-- Never silently substitute models or providers on failure; report the error or label any stand-in as non-production.
-- Bind API keys via environment variables, never interpolated into shell command strings that logs echo.
+- **Real-environment latency:** Measure p50/p95 from the real deployment/preview host, not only localhost.
+- **No silent model swaps:** If a target model or endpoint fails, report the error and stop (or explicitly label any stand-in as non-production).
+- **Secret hygiene:** Pass API keys via environment variables, never interpolated into shell command strings that logs echo.
+- **Regrade before re-running:** When a rubric is ambiguous, fix the rubric and verify with `--regrade` on saved runs before paying for a new live run.
 
 ## Verify
 
-- Due diligence confirmed specs, deterministic vs judge split, and observability gaps before coding.
-- Free CI checks cover spec-to-case integrity and runner unit tests with fakes.
-- Any offline tuning reports scores on a separate blind held-out set, and baseline runs report per-slice pass rates, p50/p95 latency, and observed failure modes.
+- Due diligence audit confirmed specs, deterministic vs judge split, and observability gaps before coding.
+- Free CI gate validates spec-to-case integrity (`specs.yaml` <-> cases) and runner unit tests with fakes.
+- Any offline tuning reports scores on a separate blind held-out set, not only the dev set.
+- Baseline run reports per-case/slice pass rates, p50/p95 latency, observed failure modes, and caveats.
