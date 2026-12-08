@@ -12,7 +12,7 @@ This skill is manual. Do not start it unasked.
 
 ## 0. Run it in a helper with the real transcript
 
-Do this work in a helper or subagent that has full access to the session transcript. That helper must read the real transcript, not summaries or compacted recaps, including tool traces, helper reports, and files produced along the way. Do not brief from a summary alone. When you dispatch that helper, write the ask with `ask-another-agent`.
+Do this work in a helper or subagent that has full access to the session transcript. That helper must read the real transcript, not summaries or compacted recaps, including tool traces, helper reports, and files produced along the way. Do not brief from a summary alone. Keep the helper prompt short and self-contained.
 
 ## 1. Scope the source
 - Find where the topic starts. Do not trust a summary: read the real transcript (transcript tools, chat history, saved files) from the first relevant message to the latest.

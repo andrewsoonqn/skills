@@ -95,5 +95,5 @@ Keep task files under `~/.local/state/agent-tasks/` (one unique file per session
 
 ## Related skills
 
-- If you are about to ask another agent something, use `ask-another-agent`.
+- For prior-art research or drafting a second-opinion question for another agent, use `research`.
 - If a correction or repeated workflow should become a skill, use `authoring-skills`.

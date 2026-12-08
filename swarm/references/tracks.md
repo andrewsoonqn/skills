@@ -5,8 +5,8 @@ Spawn only the tracks a task earns. Give each worker the shared contract from [w
 ## Track Templates
 
 ### 1. Research
-- **When to spawn:** Unfamiliar library, recent SOTA, upstream conventions, or open design questions (do not rely on model weights alone).
-- **Brief:** State the exact question, sources to inspect (live docs, recent papers, related repos, old rejected PRs), and desired output format. Require `model_id` + raw links/evidence. Read-only.
+- **When to spawn:** Unfamiliar library, recent SOTA, upstream conventions, or open design questions.
+- **Brief:** Tell the worker to follow `research`, and state the exact question, sources to inspect, and desired output format. Read-only.
 
 ### 2. Implement / Experiment
 - **When to spawn:** Settled slice with clear file/interface ownership in an isolated worktree/branch.

@@ -10,7 +10,7 @@ Outer convergence harness for metric-driven optimization. Calls `swarm` to run p
 ## Phase 0: Orient and Build Tooling First
 
 1. **Orient the model:** State the real competitive bar and explicitly name the standard/default model solution before proposing any architecture. Look for a materially different framing or domain structure that beats the default.
-2. **Assume weight gaps:** Treat model knowledge as incomplete. Spawn research subagents for recent papers, docs, related repos, and domain data before writing optimization code. Tag all notes with `model_id` and raw data.
+2. **Assume weight gaps:** Follow `research`—spawn research subagents for recent papers, docs, related repos, and domain data before writing optimization code, tagging all notes with `model_id` and raw data.
 3. **Build profiling and visibility CLI tooling first:** Create simple CLI tools to inspect runs, timings, and per-category error breakdowns before running experiments.
 4. **Probe the scorer/environment:** Run dedicated small probes (single-variable ablations, hardware/runtime modeling) to learn how the scorer behaves before optimizing.
 
