@@ -45,7 +45,7 @@ Spawn only the tracks the task earns:
 - **UI touched:** load `frontend-design` (and `t3-interaction` only for visual component choices).
 - **Demo / deadline:** load `hackathon`.
 - **Hard bug:** load `matt-diagnosing-bugs`.
-- **Review gate (blind, async / non-blocking):** as each worker branch finishes, spawn a fresh, blank-context async review subagent passing only `<base>...HEAD`, the `TASK.md`/spec path, and `"Follow code-review"` (no implementer rationale or parent chat history). Keep other workers and tracks moving with no global barrier; gate only the merge of that branch on its reviewer returning. Enforce spec-enforcing tests only and zero unrequested doc bloat.
+- **Review gate (blind, async / non-blocking):** as each worker branch finishes, spawn a fresh, blank-context async review subagent passing only `<base>...HEAD`, the `TASK.md`/spec path, `"Follow code-review"`, and any matching domain `REVIEW.md` (e.g. `frontend-design/REVIEW.md` + captured screenshots for UI, `goal-loop/REVIEW.md` for metric loops, `hackathon/REVIEW.md` for demos) with no implementer rationale or parent chat history. Keep other workers and tracks moving with no global barrier; gate only the merge of that branch on its reviewer returning. Enforce spec-enforcing tests only and zero unrequested doc bloat.
 - **Ship:** human merge gate stays with Andrew. Report diffs, verification results, and any routed-around blockers.
 
 ## Verify

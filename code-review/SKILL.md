@@ -26,6 +26,7 @@ Keep the review strictly read-only: inspect files, diffs, tests, and scripts dir
 - **Spec and scope**: Check for missing or partial requirements, unasked behavior (scope creep), wrong implementations, and new tests whose expected outcomes assume details the spec never stated (catching code and tests agreeing on the same wrong interpretation). Quote the exact spec line for each finding.
 - **Test quality**: When the diff adds, modifies, or omits tests, read [`references/test-quality.md`](references/test-quality.md). Flag tautological, implementation-coupled, or redundant tests, and verify that meaningful negative, security, and concurrency regressions stay intact.
 - **Adversarial and reliability**: Hunt concrete bugs at async/state lifecycles, system boundaries, error paths, and security seams. Read [`references/adversarial-checklist.md`](references/adversarial-checklist.md) for boundary and lifecycle probes.
+- **Domain reviewer (`<skill>/REVIEW.md`)**: If the change touches a domain whose skill ships a sibling `REVIEW.md` (such as `~/.agents/skills/frontend-design/REVIEW.md` for UI screenshots/video, `goal-loop/REVIEW.md` for metric loops, or `hackathon/REVIEW.md` for demos), load and apply that rubric too.
 
 Skip anything linters, formatters, or typecheckers already enforce, and skip intentional exclusions documented in the spec or repo.
 

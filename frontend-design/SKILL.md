@@ -24,7 +24,7 @@ Run UI design, implementation, and visual review at `medium` thinking/effort or 
 
 ## Visual audit
 
-Inspect the rendered interface against the shared frontend rules. Report concrete violations with screenshots of the affected states, not a generic checklist of advice. Keep verification within the requested scope and the applicable verification-round limit.
+Inspect the rendered interface against the shared frontend rules, or spawn a blank-context async reviewer using [REVIEW.md](REVIEW.md) plus the captured screenshots and `TASK.md`. Report concrete violations with screenshots of the affected states, not a generic checklist of advice. Keep verification within the requested scope and the applicable verification-round limit.
 
 ## Validation checklist
 

@@ -39,6 +39,7 @@ When a lesson can be enforced deterministically, write a lint, check, or script 
 
 - Keep `SKILL.md` focused on the core workflow, intent, and decision rules (aim for ~40-100 lines). Never underspecify just to keep `SKILL.md` short.
 - Put detailed specifications, templates, field schemas, edge-case tables, and worked examples into `references/<topic>.md` inside the skill folder, and link each from `SKILL.md` with a clear trigger.
+- If the skill covers a domain that needs review (UI, optimization loops, demos, prose), add a sibling `REVIEW.md` inside the skill folder with the blank-context reviewer rubric so `code-review`, `swarm`, `walkthrough`, or the agent itself can find and run it with zero extra top-level skill descriptions.
 - Put repeatable deterministic checks, wrappers, or helpers (e.g. validation scripts, AppleScript/CLI helpers) into `scripts/<name>` inside the skill folder instead of writing fragile inline commands or prose.
 - Keep the skill generic: no assistant-specific trivia, private anecdotes, or one-repo-only steps unless the skill is explicitly repo-local.
 - End with a short **Verify** list: the skill-level completion criterion. A later agent can follow the skill without the original chat, the description fires when it should and stays quiet otherwise, and nothing in it is invented.
