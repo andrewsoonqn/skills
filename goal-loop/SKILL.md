@@ -31,7 +31,7 @@ Repeat until target is met, ceiling is hit, or the user stops the run:
    ```
    Do not advance to the next generation or merge if the checker exits non-zero.
 4. **Merge Winners, Learn from Losers:** When 2+ candidates win in a generation, spawn a merger/stacker to combine them. Inspect losers to separate buggy implementations of good ideas from genuinely bad methods.
-5. **Adversarial Audit (async / non-blocking):** Dispatch a blank-context async adversarial reviewer on each winning candidate and on any evaluator change. Keep ideation, research, and unrelated probes moving; gate only the merge of that candidate/evaluator change on its reviewer returning.
+5. **Adversarial Audit (async / non-blocking):** Dispatch a blank-context async adversarial reviewer using [REVIEW.md](REVIEW.md) on each winning candidate and on any evaluator change. Keep ideation, research, and unrelated probes moving; gate only the merge of that candidate/evaluator change on its reviewer returning.
 
 ## Phase 3: Operator Stays Above the Loop
 

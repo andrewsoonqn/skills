@@ -12,4 +12,4 @@ description: Use for a hackathon build or demo sprint when the user needs a demo
 
 ## Verify
 
-Give the user the runnable build or accessible recording, how to repeat the check, and the status: demo, ready for review, merged, or live. Design approval does not authorize merge or deployment. Claim live only for the parts verified on the deployed target.
+Before demoing or submitting, run a blank-context readiness check using [REVIEW.md](REVIEW.md). Give the user the runnable build or accessible recording, how to repeat the check, and the status: demo, ready for review, merged, or live. Design approval does not authorize merge or deployment. Claim live only for the parts verified on the deployed target.

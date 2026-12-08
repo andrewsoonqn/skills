@@ -43,6 +43,13 @@ Dir.glob(File.join(root, "*", "{SKILL,REVIEW}.md")).sort.each do |path|
   if (m = text.match(retired))
     errors << "#{folder}/#{File.basename(path)}: retired term #{m[0].inspect} found"
   end
+
+  if path.end_with?("/REVIEW.md")
+    skill_path = File.join(File.dirname(path), "SKILL.md")
+    if !File.exist?(skill_path) || !File.read(skill_path).include?("(REVIEW.md)")
+      errors << "#{folder}/REVIEW.md: sibling SKILL.md does not link to (REVIEW.md)"
+    end
+  end
 end
 
 if errors.empty?
