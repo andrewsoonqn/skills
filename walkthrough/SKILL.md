@@ -1,7 +1,6 @@
 ---
 name: walkthrough
-description: Run a diff-scoped visual walkthrough of a live app, capture screenshots or video for a PR, and propose a repo-local run-app skill if setup had to be discovered.
-disable-model-invocation: true
+description: Run a diff-scoped visual walkthrough of a live app, capture screenshots or a short recording, and run blank-context visual review. Use after UI or user-facing changes when visual proof is needed.
 ---
 
 # App Walkthrough

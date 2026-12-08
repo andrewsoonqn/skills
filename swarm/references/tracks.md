@@ -29,7 +29,7 @@ Spawn only the tracks a task earns. Give each worker the shared contract from [w
 
 Attach an overlay to a worker brief only when that worker's slice touches the domain:
 
-- **UI slice:** Tell the worker to follow `frontend-design` (and `t3-interaction` only for visual component choices in T3 Code), and pass `frontend-design/REVIEW.md` + captured screenshots to its blind reviewer.
+- **UI slice:** Tell the worker to follow `frontend-design` and `walkthrough`, and pass `frontend-design/REVIEW.md` + captured screenshots to its blind reviewer.
 - **Demo / deadline slice:** Tell the worker to follow `hackathon`, and pass `hackathon/REVIEW.md` to its reviewer before demoing.
 - **Hard bug / perf regression:** Tell the worker to follow `matt-diagnosing-bugs` before editing.
 - **Metric optimization:** Delegate the outer convergence loop to `goal-loop` (which calls `swarm` per cohort and uses `goal-loop/REVIEW.md`).
