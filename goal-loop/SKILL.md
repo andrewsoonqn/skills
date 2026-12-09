@@ -7,6 +7,8 @@ description: Metric-driven autoresearch and hill-climbing loop for optimization,
 
 Outer convergence harness for metric-driven optimization. Calls `swarm` to run parallel hypothesis cohorts in isolated worktrees. For detailed prompt patterns and failure taxonomies, read [references/playbook.md](references/playbook.md).
 
+**Escape hatch (small local tuning loops):** Run inline with `experiments.jsonl` logging and a clean fail-to-pass/variance check; skip spawning separate research, Ideator, and red-team subagents until stakes or compute justify them.
+
 ## Phase 0: Orient and Build Tooling First
 
 1. **Orient the model:** State the real competitive bar and explicitly name the standard/default model solution before proposing any architecture. Look for a materially different framing or domain structure that beats the default.

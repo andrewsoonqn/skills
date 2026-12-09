@@ -9,6 +9,8 @@ Build evaluations for non-deterministic LLM behavior using two complementary tie
 
 ## 1. Due Diligence Before Writing Eval Code
 
+**Escape hatch (small single-metric script or quick before/after check):** Skip the formal 4-part written audit and go straight to deterministic checks plus held-out cases.
+
 Inspect the actual prompts, tool schemas, routing code, and runtime logs first (never guess). Present a short audit before building:
 
 1. **Behavioral specs:** List concrete testable requirements (`id` + 1-sentence `statement`), covering trigger precision (when it should and should not activate), multi-turn/stateful carry-over, refusal/abstention/isolation boundaries, and latency or cost budgets.
