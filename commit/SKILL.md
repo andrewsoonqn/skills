@@ -17,8 +17,9 @@ Use this workflow to stage and commit changes. Completion means the intended cha
 - Add a body when the commit changes more than three code files.
 - For smaller commits, use the title alone.
 - Enforce the mechanical formatting rules (title `< 50` chars, blank line
-  before body, body lines `< 50` chars, no `Co-authored-by:`) deterministically
-  via [`scripts/check-commit-msg.py`](scripts/check-commit-msg.py) (or install
+  before body, body lines `< 50` chars, no `Co-authored-by:`, no Devin
+  attribution, and no Devin git identity) deterministically via
+  [`scripts/check-commit-msg.py`](scripts/check-commit-msg.py) (or install
   it as `.git/hooks/commit-msg` in personal repos; supports `--wrap`).
 - A conventional prefix is optional. When using one, choose `fix`,
   `feat`, `refactor`, or `chore`.
