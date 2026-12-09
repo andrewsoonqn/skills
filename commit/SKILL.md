@@ -5,7 +5,7 @@ description: Use when writing or reviewing commits, staging changes, or suggesti
 
 # Commit
 
-Use this workflow to stage and commit changes. Completion means the intended changes are committed and unrelated changes remain untouched. Use the `pr` skill for writing, opening, or updating pull requests. In synced personal control repos, the sync mechanism handles pushing. Elsewhere, pushing is a separate action requiring an explicit user request.
+Use this workflow to stage and commit changes. Completion means the intended changes are committed and unrelated changes remain untouched. Use the `matt-pr` skill for writing, opening, or updating pull requests. In synced personal control repos, the sync mechanism handles pushing. Elsewhere, pushing is a separate action requiring an explicit user request.
 
 ## Commit message conventions
 
