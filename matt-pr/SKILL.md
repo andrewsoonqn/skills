@@ -7,6 +7,13 @@ metadata:
     author: Dex Horthy
     organisation: Humanlayer
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
+  upstream:
+    - repo: mattpocock/skills
+      path: skills/engineering/pr
+      sha: e484a8095543718ced436b9b49a8160ed4554000
+    - repo: humanlayer/skills
+      path: plugins/show-me/skills/show-me
+      sha: bba9d13ab34f0a87f1cc33df4dd196372393ddfc
 ---
 
 ## Workflow

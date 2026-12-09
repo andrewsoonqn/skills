@@ -22,6 +22,27 @@ Dir.glob(File.join(root, "*", "{SKILL,REVIEW}.md")).sort.each do |path|
         else
           errors << "#{folder}/SKILL.md: name #{fm["name"].inspect} != folder #{folder.inspect}" unless fm["name"] == folder
           errors << "#{folder}/SKILL.md: empty description" if fm["description"].to_s.strip.empty?
+
+          meta = fm["metadata"]
+          if meta.is_a?(Hash) && meta.key?("upstream")
+            upstream = meta["upstream"]
+            entries = upstream.is_a?(Array) ? upstream : [upstream]
+            if !upstream.is_a?(Hash) && !upstream.is_a?(Array)
+              errors << "#{folder}/SKILL.md: metadata.upstream must be a mapping or list of mappings"
+            else
+              entries.each do |entry|
+                if !entry.is_a?(Hash)
+                  errors << "#{folder}/SKILL.md: metadata.upstream entries must be mappings"
+                  next
+                end
+                %w[repo path].each do |key|
+                  errors << "#{folder}/SKILL.md: metadata.upstream.#{key} must be a non-empty string" if entry[key].to_s.strip.empty?
+                end
+                sha = entry["sha"].to_s
+                errors << "#{folder}/SKILL.md: metadata.upstream.sha #{sha.inspect} must be 7-40 hex chars" unless sha =~ /\A[0-9a-f]{7,40}\z/i
+              end
+            end
+          end
         end
       rescue => e
         errors << "#{folder}/SKILL.md: invalid YAML (#{e.message})"
