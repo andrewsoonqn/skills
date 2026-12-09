@@ -4,7 +4,7 @@ Apply these within the requested scope and existing design system. These rules d
 
 ## Interface rules
 
-- Keep the interface minimal and information-dense. Let the UI communicate state; remove redundant labels, commentary, repeated titles or numbers, duplicate icons, and data already evident from adjacent content. Separate inline metadata with layout spacing, commas, or slashes rather than interpuncts (`·`).
+- Keep the interface minimal and information-dense. Let the UI communicate state; remove redundant labels, commentary, repeated titles or numbers, duplicate icons, and data already evident from adjacent content. Separate inline metadata with layout spacing, commas, or slashes rather than middle dots/interpuncts (`·`, `&middot;`).
 - Establish clear hierarchy and readable contrast. Keep text vertically aligned with neighboring icons and controls; align actions consistently.
 - Use deliberate spacing and padding. Avoid oversized gaps, cramped sheets, and unnecessary scrolling. Use remaining space intentionally; make scrollable content end with breathing room.
 - Use concentric corner radii for nested surfaces. Do not prescribe platform-specific APIs when working across platforms; follow each platform's native conventions.

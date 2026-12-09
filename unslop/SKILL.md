@@ -15,7 +15,7 @@ Edit text to remove AI patterns.
 
 ### Modes
 
-- **Light (default, lossless):** Remove AI tells, stock phrasing, and disallowed punctuation only (em dashes, interpuncts, clichés). Do not compress content, shorten explanations, or strip academic/technical rigour.
+- **Light (default, lossless):** Remove AI tells, stock phrasing, and disallowed punctuation only (em dashes, middle dots/interpuncts (`·`), clichés). Do not compress content, shorten explanations, or strip academic/technical rigour.
 - **Tight (`tight` / `full`):** Cut AI tells, filler, and wordiness aggressively while preserving meaning.
 
 ## Patterns to detect and fix
@@ -45,7 +45,7 @@ Leave code blocks, inline code, URLs, and verbatim quotes untouched. Rule number
 17. **Title case headings.** Use sentence case.
 18. **Decorative emojis.** Remove from headings and bullets.
 19. **Curly quotes.** Replace with straight quotes.
-34. **Interpuncts (`·`).** Replace middle-dot separators with commas, slashes, parentheses, or separate sentences.
+34. **Interpuncts (`·`).** Replace middle-dot separators (`·`, `&middot;`, `\u00b7`) with commas, slashes, parentheses, or separate sentences. Run [`scripts/check-interpuncts.py`](scripts/check-interpuncts.py) (`--diff` or file paths) for a fast deterministic check.
 
 ### Communication artifacts
 
