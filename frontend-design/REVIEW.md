@@ -10,7 +10,7 @@ Blank-context visual reviewer rubric for UI changes. Inspect the captured screen
 
 ## Check
 
-1. **Clutter and hierarchy:** Flag redundant labels, repeated titles/numbers, duplicate icons, unnecessary subtext, or inline middle dots/interpuncts (`·`, `&middot;`) where spacing, commas, or slashes belong (check diffs with `~/.agents/skills/unslop/scripts/check-interpuncts.py --diff`).
+1. **Clutter and hierarchy:** Flag redundant labels, repeated titles/numbers, duplicate icons, unnecessary subtext, or inline middle dots/interpuncts (`·`, `&middot;`) where spacing, commas, or slashes belong.
 2. **Alignment and spacing:** Check vertical alignment of text with icons/controls, pill hugging/wrapping, nested concentric corners, cramped sheets, oversized gaps, and scroll breathing room.
 3. **State honesty and stability:** Verify loading, empty, error, and saved states are truthful, and filtering/menus do not shift layout or clip text.
 4. **Viewport and motion:** Check requested viewports, scroll in both directions, and smooth transitions with no jumps.

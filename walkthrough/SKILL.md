@@ -26,7 +26,7 @@ Verify a change by running the actual app on the target surface and producing re
    ffmpeg -i v.mp4 -vf "fps=1/4,scale=1400:-1,tile=3x3" -frames:v 1 sheet.png
    ffmpeg -ss <t> -i v.mp4 -frames:v 1 frame.png
    ```
-3. Check browser console and network errors. Verify no secrets or private data appear in captures, and run `~/.agents/skills/unslop/scripts/check-interpuncts.py --diff` to catch stray middle dots (`·`, `&middot;`) in UI diffs.
+3. Check browser console and network errors. Verify no secrets or private data appear in captures.
 4. Close any browser tab you opened unless the user asked to keep it open.
 
 ## 4. Visual Review, Report, and Setup Capture
