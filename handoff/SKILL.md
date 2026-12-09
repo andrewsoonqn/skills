@@ -32,7 +32,7 @@ Generate a disposable, **immutable** snapshot at the moment control moves (sessi
 
 Use for messy, multi-turn discussions where losing exact user wording, corrections, or failed attempts would be costly.
 
-1. **Read the real transcript in a helper:** Do not brief from a compacted recap. Read the full transcript (turns, tool traces, subagent reports, and produced files) from the first relevant message to the latest.
+1. **Read the real transcript:** Do not brief from a compacted recap. Read the full transcript (turns, tool traces, subagent reports, and produced files) from the first relevant message to the latest; use a helper subagent for long sessions, or read inline when the transcript is short.
 2. **Restructure by topic without dropping content:** Keep user turns verbatim or near-verbatim (especially corrections and reversals), keep every assistant claim, number, code block, and caveat, and mark decided vs open vs superseded items. Include a **Sources** section (title, author, date, URL, judgment) and a **Turn index** at the end.
-3. **Final safeguard pass (separate pass):** Walk every user turn, assistant reply, tool trace, and produced file one by one. Fix any dropped correction, unread trace, or unanswered question (or flag what cannot be recovered under Open questions).
+3. **Spot-check coverage:** Verify no user correction, reversal, or open question was dropped (flag unrecoverable items under Open questions).
 4. **Deliver:** Save as `.md` and send the path with a 1-2 line note (do not paste the body in chat). If the brief records a lasting workflow change, offer `to-post` once.

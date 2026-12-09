@@ -20,7 +20,7 @@ Edit text to remove AI patterns.
 
 ## Patterns to detect and fix
 
-Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
+Leave code blocks, inline code, URLs, and verbatim quotes untouched. Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 
 ### Content
 

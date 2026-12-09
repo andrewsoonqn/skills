@@ -35,6 +35,6 @@ Choose the model, provider, and thinking effort for a delegated task using the e
 
 - **Match thinking effort to ambiguity:** Use `low` for bounded recon, verification, and mechanical work; `medium` for static review, research synthesis, and standard complex coding; reserve `high` for genuinely hard bugs or subtle concurrency.
 - **Cross-family review:** Prefer a different model family from the implementer for blind or adversarial reviews so shared blind spots do not mask bugs.
-- **Quota awareness:** SoCLaaS models (`x-test-1`, `x-test-2`, `qwen3.8:27b`) use zero OpenAI/Antigravity quota (default SoCLaaS limits: 90 req/min, $80/day, $800/month).
+- **Quota awareness:** SoCLaaS models (`x-test-1`, `x-test-2`, `qwen3.8:27b`) use zero OpenAI/Antigravity quota (check live SoCLaaS limits via `/api-key/budget` or `soclaas` CLI).
 - **No silent swaps:** Do not switch away from a user-requested model or provider silently; if unavailable, report it and ask before substituting.
 - **Provenance:** Record `model_id` alongside research notes and experiment logs when mixing model families.
