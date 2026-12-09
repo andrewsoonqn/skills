@@ -15,7 +15,7 @@ Edit text to remove AI patterns.
 
 ## Process
 
-1. Run `~/.agents/bin/check-punctuation` (`--diff` or file paths) to catch deterministic disallowed punctuation (em dashes, en dashes, curly quotes, and middle dots).
+1. Run `~/.agents/scripts/check-punctuation` (`--diff` or file paths) to catch deterministic disallowed punctuation (em dashes, en dashes, curly quotes, and middle dots).
 2. Scan for the patterns below, then rewrite. Preserve meaning and match intended tone.
 
 ### Modes
