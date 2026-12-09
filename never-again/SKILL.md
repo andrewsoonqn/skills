@@ -21,20 +21,23 @@ Principle: **`Agent = Model + Harness`** (Viv Trivedy, *The Anatomy of an Agent 
 
 ## 3. Enforcement Ladder
 
-Choose the **most deterministic, lowest-context** mechanism that prevents recurrence:
+Choose the **most deterministic, lowest-context** mechanism that prevents recurrence, then present the root cause, proposed sibling fixes, and proposed guard for user approval before editing files:
 
 1. **Deterministic code/check (preferred):** Add a type, schema, linter rule, regression test, or check script (for example `authoring-skills/scripts/check-skills.rb` for skill rules).
 2. **Review rubric or skill (only when judgment is required):** Add a crisp check to `code-review/SKILL.md`, a domain `REVIEW.md`, or the relevant skill.
-3. **`AGENTS.md` prose (last resort):** Propose the exact 1-line addition and wait for confirmation before editing.
+3. **`AGENTS.md` prose (last resort):** Propose the exact 1-line addition.
 4. **No silent bypasses:** Never satisfy a guard with a bare suppression (`eslint-disable`, `noqa`, `ts-ignore`, `skip`, `xfail`) without an explicit reason; fix the underlying code.
 
-## 4. Prove the Guard Catches It
+## 4. Apply After Approval and Prove the Guard Catches It
 
-1. Verify the guard fails for the right reason on the broken pattern, then passes across the repo on the fixed state.
+Wait for the user's confirmation on which sibling fixes and guards to apply before editing. Then:
+
+1. Apply the approved fixes and guard cleanly, verifying the guard fails on the broken pattern and passes on the fixed state.
 2. Report the root cause, every sibling fixed, the new guard added, and the verification proof.
 
 ## Verify
 
+- User approved the proposed sibling fixes and guard before any files were edited.
 - Affected sibling occurrences were swept and fixed proportionally.
 - Deterministic enforcement (lint/test/script) was preferred over prose wherever possible.
 - The new guard was verified to catch the original failure mode before closing.
