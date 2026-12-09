@@ -34,7 +34,7 @@ Look for:
 - Checks that were skipped or never run on the real artifact.
 - Skills that should have fired (candidates for description tuning) or never fired (no-op candidates).
 - Rules repeatedly violated despite prose (candidates for deterministic enforcement in lint, tests, or scripts).
-- Harness and prompt anti-patterns across `AGENTS.md`, skills, `~/.pi/agent/{agents,prompts}/`, and automation configs: apply [`../authoring-skills/REVIEW.md`](../authoring-skills/REVIEW.md) to flag verification rituals, effort boosters, fixed-process bloat, cross-harness drift, mis-calibrated sub-agents, and undersized/hidden resource budgets.
+- Harness and prompt anti-patterns across `AGENTS.md`, skills, `~/.pi/agent/{agents,prompts}/`, and automation configs: apply [`../authoring-skills/REVIEW.md`](../authoring-skills/REVIEW.md) to flag verification rituals, effort boosters, fixed-process bloat, cross-harness drift, mis-calibrated sub-agents, and undersized/hidden resource budgets. When `OPENAI_API_KEY` is available, run [`scripts/decisions-audit.py`](scripts/decisions-audit.py) as a fast Stage 1 sweep (`gpt-6-luna`, 1 unit per request) and adjudicate flagged hits against the source lines before proposing edits.
 
 **Durability bar:** Keep a finding only if it will still hold in six months and changes what a future agent does. Read the target skill first and drop what it already says clearly. Drop one-offs and drifting details (SHAs, versions, counts).
 
