@@ -20,9 +20,9 @@ Spawn only the tracks a task earns. Give each worker the shared contract from [w
 - **When to spawn:** Competitive optimization or ambiguous high-upside problems where the main approach might hit a low ceiling.
 - **Brief:** Independent branch exploring a materially different architecture or trick that could replace the main focus.
 
-### 5. Blank-Context Red-Team (`hostile` and `direction`)
-- **When to spawn:** As each worker branch finishes (async, non-blocking) or before scaling a design.
-- **Brief (`hostile`):** Pass only `<base>...HEAD`, handoff/spec path, `"Follow code-review"`, and any matching domain `REVIEW.md`. Zero implementer rationale.
+### 5. Blank-Context Review (`code-review` and `direction`)
+- **When to spawn:** As each non-trivial worker branch finishes (async, non-blocking) or before scaling a design.
+- **Brief (`code-review`):** Pass only `<base>...HEAD`, handoff/spec path, `"Follow code-review"`, and any matching domain `REVIEW.md`. Zero implementer rationale. Focus on severe bugs and spec breaches, not nits.
 - **Brief (`direction`):** Ask *"What is the theoretical ceiling of this design vs the problem's upper bound? If perfecting it still falls short, flag a pivot."* Orchestrator filters trivial nits before surfacing.
 
 ## Domain Overlays (How to Attach)
@@ -35,5 +35,5 @@ Attach an overlay to a worker brief only when that worker's slice touches the do
   2. Mocked or seeded data is visibly distinct from live results and nothing unverified is claimed as live.
   3. Error states degrade cleanly during a live demo.
   4. Pitch, slides, and status labels (`demo`, `ready for review`, `merged`, `live`) match what actually works right now.
-- **Hard bug / perf regression:** Tell the worker to follow `matt-diagnosing-bugs` before editing.
+- **Hard bug / perf regression:** Tell the worker to reproduce the failure first, prove fail-to-pass, and reset cleanly if two attempts fail.
 - **Metric optimization:** Delegate the outer convergence loop to `goal-loop` (which calls `swarm` per cohort and uses `goal-loop/REVIEW.md`).

@@ -16,12 +16,12 @@ Principle: **`Agent = Model + Harness`** (Viv Trivedy, *The Anatomy of an Agent 
 
 ## 2. Blast-Radius Sweep
 
-1. Search the entire repo (and `~/.agents/` if it is a workflow/config mistake) for every sibling occurrence of the same pattern.
-2. Fix all sibling occurrences in the same pass so the mistake does not survive elsewhere.
+1. Search the affected area (and `~/.agents/` if it is a workflow/config mistake) for sibling occurrences of the same pattern.
+2. Fix confirmed sibling occurrences in the same pass when proportional; leave unrelated areas untouched.
 
-## 3. Escalate Up the Enforcement Ladder (Strict Order)
+## 3. Enforcement Ladder
 
-Choose the **strongest, lowest-context** mechanism that prevents recurrence:
+Choose the **most deterministic, lowest-context** mechanism that prevents recurrence:
 
 1. **Deterministic code/check (preferred):** Add a type, schema, linter rule, regression test, or check script (for example `authoring-skills/scripts/check-skills.rb` for skill rules).
 2. **Review rubric or skill (only when judgment is required):** Add a crisp check to `code-review/SKILL.md`, a domain `REVIEW.md`, or the relevant skill.
@@ -35,6 +35,6 @@ Choose the **strongest, lowest-context** mechanism that prevents recurrence:
 
 ## Verify
 
-- Every sibling occurrence across the repo/config was swept and fixed.
+- Affected sibling occurrences were swept and fixed proportionally.
 - Deterministic enforcement (lint/test/script) was preferred over prose wherever possible.
 - The new guard was verified to catch the original failure mode before closing.

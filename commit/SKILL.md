@@ -48,8 +48,9 @@ Use this workflow to stage and commit changes. Completion means the intended cha
 - Group changes by the reason they serve.
 - Put a bug fix and an unrelated feature in separate commits.
 - Keep files in one commit when they serve the same goal.
-- When the changes require several commits, name the groups before
-  committing. Give the user an opportunity to change the grouping.
+- When changes split cleanly into several commits, commit each group
+  automatically; pause to ask only when the grouping is genuinely ambiguous
+  or the user asked to review splits.
 - When one file contains changes for different groups, stage each group
   with `git add -p`.
 - If one hunk contains changes for different groups, edit the patch before

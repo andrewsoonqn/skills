@@ -7,9 +7,9 @@ description: Use when designing, reviewing, or implementing user-facing frontend
 
 Use this skill when a task changes a user-facing interface. Follow the user's brief and the product's existing design system; the guidance below informs decisions but does not override explicit requirements.
 
-Before designing, implementing, or auditing an interface, read [rules.md](references/rules.md) and [smells.md](references/smells.md). For new web apps without an established frontend stack, also read [stack.md](references/stack.md). Apply them within the requested scope.
+Before designing new screens, changing layouts, or auditing an interface, read [rules.md](references/rules.md) and [smells.md](references/smells.md) (escape hatch: skip for trivial copy, spacing, or token tweaks that preserve the existing layout). For new web apps without an established frontend stack, also read [stack.md](references/stack.md). Apply them within the requested scope.
 
-Run UI design, implementation, and visual review at `medium` thinking/effort or higher, including delegated subagents. Search the project's component registry (`shadcn`) and published open-source packages before building custom steppers, avatars, waveforms, charts, or composite controls from scratch.
+Consult `pick-model` when choosing thinking effort for UI work and delegated subagents, scaling effort to task complexity instead of using a fixed floor. Search the project's component registry (`shadcn`) and published open-source packages before building custom steppers, avatars, waveforms, charts, or composite controls from scratch.
 
 ## Workflow
 

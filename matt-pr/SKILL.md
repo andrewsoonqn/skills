@@ -21,6 +21,8 @@ Before publishing a PR, use the user's title and opening line verbatim when supp
 
 Keep the rendered description within 1.5–2 pages, including code blocks and images. Prefer shorter when sufficient. Link to supporting detail instead of repeating it. Leave PR paragraphs and bullets unwrapped.
 
+**Escape hatch (tiny, config, or docs-only PRs):** Use a brief summary plus verification result; omit the diff-fenced symbol tree, empty `"None"` placeholders, and Merge Danger unless the change carries real rollback risk.
+
 
 ## Watch to Mergeable
 
