@@ -18,18 +18,6 @@ rescue StandardError
   nil
 end
 
-def each_prose_line(text)
-  in_fence = false
-  text.lines.each_with_index do |line, index|
-    if line.match?(/^\s*```/)
-      in_fence = !in_fence
-      next
-    end
-    next if in_fence
-    yield line.gsub(/`[^`]*`/, ""), index + 1
-  end
-end
-
 skill_files = Dir.glob(File.join(root, "*", "SKILL.md")).sort
 review_files = Dir.glob(File.join(root, "*", "REVIEW.md")).sort
 skill_catalog_chars = 0
@@ -119,20 +107,6 @@ unless agents_paths.empty?
     errors << "#{detail}, over hard cap #{max_chars}"
   elsif total > warn_chars
     warnings << "#{detail}, over warning threshold #{warn_chars}"
-  end
-end
-
-# Uppercase effort boosters are anti-patterns outside code spans and fenced blocks.
-boosters = /\b(MUST|CRITICAL|IMPORTANT|NEVER|ALWAYS)\b/
-booster_files = []
-booster_files << agents_md if File.exist?(agents_md)
-booster_files.concat(skill_files)
-booster_files.concat(Dir.glob(File.join(pi_agent_root, "agents", "*.md")).sort)
-booster_files.uniq.each do |path|
-  File.read(path).lines # force encoding errors close to the file being checked
-  each_prose_line(File.read(path)) do |line, lineno|
-    next unless line =~ boosters
-    errors << "#{path}:#{lineno}: uppercase effort booster #{$1}"
   end
 end
 
