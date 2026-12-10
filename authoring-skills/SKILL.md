@@ -56,7 +56,7 @@ Every step ends on a **completion criterion**, the condition that tells the agen
 
 The strongest criteria are both checkable and exhaustive.
 
-- **Evaluating changes:** For high-leverage `AGENTS.md` edits, tricky triggers, or skills whose behavioral impact is uncertain, use `llm-evals` to run a before/after check on held-out real prompts rather than guessing from the triggering example alone.
+- **Evaluating changes:** For high-leverage `AGENTS.md` edits, tricky triggers, or skills whose behavioral impact is uncertain, use `llm-evals` to run a before/after check on held-out real prompts.
 
 ## When to split
 
