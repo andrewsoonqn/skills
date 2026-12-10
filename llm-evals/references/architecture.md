@@ -1,8 +1,6 @@
 # LLM Eval Architecture Reference
 
-Compact, generic blueprint for implementing Tier 1 (multi-turn simulations) and Tier 2 (blind offline benchmarks).
-
-## Tier 1: Spec-Driven End-to-End Simulations
+## End-to-end simulation
 
 ### Layout
 ```text
@@ -28,10 +26,10 @@ tests/simulations/
 2. **Isolated ephemeral state:** Provision fresh test users/workspaces per run so parallel runs never collide, and clean them up automatically unless `--keep-state` is passed.
 3. **Faults and settle phase:** Support fault injection (timeouts, 429s, delayed jobs), explicitly reporting unsupported faults as `not_run`. Poll async background work until settled (`--settle-seconds`).
 4. **Full evidence capture:** Record every turn, tool call (raw args and output), actual model/agent ID, per-step latency, and state diffs.
-5. **Grading and regrading:** Run deterministic `checks` in code and LLM `judge` per criterion returning `{verdict: pass|fail|unverifiable, reason}` (`unverifiable` counts as `fail`). Save `summary.md`, `summary.json`, and `runs.json`, and support `--regrade <runs.json>` to re-score without replaying live calls.
+5. **Grading and regrading:** Run deterministic `checks` in code and, for criteria requiring language judgment, an LLM `judge` returning `{verdict: pass|fail|unverifiable, reason}` (`unverifiable` counts as `fail`). Save `summary.md`, `summary.json`, and `runs.json`, and support `--regrade <runs.json>` to re-score without replaying live calls.
 6. **Concurrency and retries:** Respect downstream concurrency caps (`--parallel`, `--max-concurrent-external`), retry capacity 429s with backoff, and resend timed-out requests idempotently.
 
-## Tier 2: Deterministic Offline Component Eval
+## Reuse the same search queries across runs
 
 1. **Two-stage blind dataset generation:** Never generate fixtures/histories and test queries in the same prompt (phrasing leaks and inflates scores). Stage 1 builds contexts/histories with ground-truth targets; Stage 2 passes only the situation - with zero visibility into the fixture - to the production model (`temperature=0.0`, production prompt/schemas) and freezes its generated queries/tool calls.
 2. **Required slices (prevent averages from hiding regressions):**
