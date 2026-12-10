@@ -5,7 +5,7 @@ description: Design and build evals, offline benchmarks, and multi-turn simulati
 
 # LLM Evals
 
-Build evaluations for non-deterministic LLM behavior using two complementary tiers: live multi-turn simulations for end-to-end trajectories, and frozen model-free offline benchmarks for fast CI checks. Read [references/architecture.md](references/architecture.md) for the generic spec/case schema, runner lifecycle, and blind dataset rules before implementing.
+Build evaluations for non-deterministic LLM behavior using two complementary tiers: Tier 1: End-to-end simulation tests behavior across a task; Tier 2: Component eval tests one mechanism in isolation. Read [references/architecture.md](references/architecture.md) for the generic spec/case schema, runner lifecycle, and blind dataset rules before implementing.
 
 ## 1. Due Diligence Before Writing Eval Code
 
@@ -20,8 +20,8 @@ Inspect the actual prompts, tool schemas, routing code, and runtime logs first (
 
 ## 2. Choose the Eval Tier(s)
 
-- **Tier 1 (Spec-driven end-to-end simulations):** Use when multi-turn or multi-step behavior can take multiple valid paths. Pair a persona-driven simulator with deterministic `checks` and an LLM `judge`, repeat runs (`runs: N`, `pass: K/N`, using `100%` for safety/isolation invariants), treat `unverifiable` as `fail` (an evidence-capture bug), and support `--regrade` on saved runs.
-- **Tier 2 (Deterministic offline component eval):** Use for repeatable sub-mechanisms (retrieval, routing, classification, skill trigger matching). Generate queries in **two blind stages** (query generator never sees the fixture/history) so phrasing does not leak, include a 15-20% negative/unanswerable slice, and enforce a strict **dev/tuning set vs blind held-out set** split (never claim an improvement from a dev score).
+- **Tier 1: End-to-end simulation.** Use multi-turn simulations to test how the agent handles a task across turns. Give the simulated user a goal rather than a fixed script. Choose the grader for each question. For "Did the agent save the file?", check the file system. For "Was the explanation clear?", ask an LLM judge to read the reply. Repeat runs (`runs: N`, `pass: K/N`, using `100%` for safety/isolation invariants), treat `unverifiable` as `fail` (an evidence-capture bug), and support `--regrade` on saved runs.
+- **Tier 2: Component eval.** Use for repeatable sub-mechanisms (retrieval, routing, classification, skill trigger matching). Generate queries in **two blind stages** (query generator never sees the fixture/history) so phrasing does not leak, include a 15-20% negative/unanswerable slice, and enforce a strict **dev/tuning set vs blind held-out set** split (never claim an improvement from a dev score).
 
 ## 3. Operational Guardrails
 
