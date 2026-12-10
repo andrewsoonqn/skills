@@ -9,7 +9,7 @@ Use this skill when a task changes a user-facing interface. Follow the user's br
 
 Before designing new screens, changing layouts, or auditing an interface, read [rules.md](references/rules.md) and [smells.md](references/smells.md) (escape hatch: skip for trivial copy, spacing, or token tweaks that preserve the existing layout). For new web apps without an established frontend stack, also read [stack.md](references/stack.md). Apply them within the requested scope.
 
-Consult `pick-model` when choosing thinking effort for UI work and delegated subagents, scaling effort to task complexity instead of using a fixed floor. Search the project's component registry (`shadcn`) and published open-source packages before building custom steppers, avatars, waveforms, charts, or composite controls from scratch.
+Consult `pick-model` when choosing thinking effort for UI work and delegated subagents. Search the project's component registry (`shadcn`) and published open-source packages before building custom steppers, avatars, waveforms, charts, or composite controls from scratch.
 
 ## Workflow
 
@@ -24,7 +24,7 @@ Consult `pick-model` when choosing thinking effort for UI work and delegated sub
 
 ## Visual audit
 
-Inspect the rendered interface against the shared frontend rules, or spawn a blank-context async reviewer using [REVIEW.md](REVIEW.md) plus the captured screenshots and user brief. Report concrete violations with screenshots of the affected states, not a generic checklist of advice. Keep verification within the requested scope and the applicable verification-round limit.
+Assess the rendered interface against the user brief and [REVIEW.md](REVIEW.md). Report concrete violations with screenshots of the affected states, not a generic checklist of advice. Keep verification within the requested scope and the applicable verification-round limit.
 
 ## Validation checklist
 

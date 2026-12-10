@@ -1,6 +1,6 @@
 ---
 name: walkthrough
-description: Run a diff-scoped visual walkthrough of a live app, capture screenshots or a short recording, and run blank-context visual review. Use after UI or user-facing changes when visual proof is needed.
+description: Run a diff-scoped visual walkthrough of a live app, capture screenshots or a short recording, and review the visual evidence. Use after UI or user-facing changes when visual proof is needed.
 ---
 
 # App Walkthrough
@@ -31,7 +31,7 @@ Verify a change by running the actual app on the target surface and producing re
 
 ## 4. Visual Review, Report, and Setup Capture
 
-1. **Visual review:** For new screens, multi-state flows, or significant UI changes, spawn a blank-context async reviewer passing **only** the captured screenshots/video, the user brief/goal, and `~/.agents/skills/frontend-design/REVIEW.md` (no implementer rationale). Escape hatch: for small, single-state visual fixes, inspect the captured screenshots inline against `REVIEW.md` instead of spawning a subagent. Report Severe, Warnings, and Info findings alongside your functional walkthrough results.
+1. **Visual review:** Review the captures against the user brief and [the frontend review rubric](../frontend-design/REVIEW.md). When independent judgment matters, give a blank-context reviewer only those inputs. Report Severe, Warnings, and Info findings alongside your functional walkthrough results.
 2. Present the observed results, media paths/links, and any untested gaps separately from code checks.
 3. **Post-run skill suggestion:** If no `.agents/skills/run-app/SKILL.md` existed and you had to figure out how to boot, seed, or log into the app, propose a short draft (boot command, env/seed step, login flow, target URL) and ask: `"Want me to save this as .agents/skills/run-app/SKILL.md in this repo?"`. Write it only after confirmation.
 
