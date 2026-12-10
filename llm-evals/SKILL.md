@@ -18,10 +18,10 @@ Inspect the actual prompts, tool schemas, routing code, and runtime logs first (
 3. **Observability gaps:** Identify every check that would force a judge to guess from a transcript (which model ran, raw tool arguments, async job completion). Add the missing runtime instrumentation first so checks do not flake as `unverifiable`.
 4. **Production parity and CI boundary:** Pin exact production models, temperature, prompts, and tool schemas. Keep ordinary CI model-free: run schema checks and deterministic tests there. Run cases that call a model separately.
 
-## 2. Design the case
+## 2. Choose the eval tier
 
-- **End-to-end simulation:** Use when multi-turn or multi-step behavior can take multiple valid paths. Use a persona-driven simulator and grade the resulting evidence as above. Repeat runs (`runs: N`, `pass: K/N`, using `100%` for safety/isolation invariants), treat `unverifiable` as `fail` (an evidence-capture bug), and support `--regrade` on saved runs.
-- **Component eval:** Use for repeatable sub-mechanisms (retrieval, routing, classification, skill trigger matching). When generating search cases, generate queries in **two blind stages** (query generator never sees the fixture/history) so phrasing does not leak, include a 15-20% negative/unanswerable slice.
+- **Tier 1: End-to-end simulation.** Use when multi-turn or multi-step behavior can take multiple valid paths. Use a persona-driven simulator and grade the resulting evidence as above. Repeat runs (`runs: N`, `pass: K/N`, using `100%` for safety/isolation invariants), treat `unverifiable` as `fail` (an evidence-capture bug), and support `--regrade` on saved runs.
+- **Tier 2: Component eval.** Use for repeatable sub-mechanisms (retrieval, routing, classification, skill trigger matching). When generating search cases, generate queries in **two blind stages** (query generator never sees the fixture/history) so phrasing does not leak, include a 15-20% negative/unanswerable slice.
 
 ## 3. Operational Guardrails
 
