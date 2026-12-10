@@ -56,6 +56,8 @@ Every step ends on a **completion criterion**, the condition that tells the agen
 
 The strongest criteria are both checkable and exhaustive.
 
+- **Evaluating changes:** For high-leverage `AGENTS.md` edits, tricky triggers, or skills whose behavioral impact is uncertain, use `llm-evals` to run a before/after check on held-out real prompts rather than guessing from the triggering example alone.
+
 ## When to split
 
 Splitting one document into two spends one of the two loads, so split only when the cut earns it:
@@ -84,5 +86,4 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 - The **environment** is a source of truth too (`package.json` scripts, config files, the directory layout, `--help` output), and a document that restates it is a **cache**: a copy of a lookup, earning its load only when the lookup is expensive. Cache what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the gotcha no config confesses. Leave the one-file, one-command lookups to the environment, where they cannot go stale.
 - Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
 - **Escape hatches and thin pipelines:** Specify the goal, checkable completion criteria, hard guardrails, and undiscoverable context; leave investigation steps and upfront plans open unless order has a hard technical dependency. Every heavyweight workflow, template, or subagent gate should carry an explicit **escape hatch** for trivial or low-risk tasks.
-- **Evaluating changes:** For high-leverage `AGENTS.md` edits, tricky triggers, or skills whose behavioral impact is uncertain, use `llm-evals` to run a before/after check on held-out real prompts rather than guessing from the triggering example alone.
 - Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. Prefer sharper completion criteria or model `effort` settings over escalating intensity adjectives (`be extra careful`, `relentless`).
