@@ -29,9 +29,9 @@ tests/simulations/
 5. **Grading and regrading:** Run deterministic `checks` in code and, for criteria requiring language judgment, an LLM `judge` returning `{verdict: pass|fail|unverifiable, reason}` (`unverifiable` counts as `fail`). Save `summary.md`, `summary.json`, and `runs.json`, and support `--regrade <runs.json>` to re-score without replaying live calls.
 6. **Concurrency and retries:** Respect downstream concurrency caps (`--parallel`, `--max-concurrent-external`), retry capacity 429s with backoff, and resend timed-out requests idempotently.
 
-## Tier 2: Component eval
+## Tier 2: Deterministic Offline Component Eval
 
-### Reuse the same search queries across runs
+This recipe prepares the queries once. Preparing them can call a model; the CI check uses the saved queries without another model call.
 
 1. **Two-stage blind dataset generation:** Never generate fixtures/histories and test queries in the same prompt (phrasing leaks and inflates scores). Stage 1 builds contexts/histories with ground-truth targets; Stage 2 passes only the situation - with zero visibility into the fixture - to the production model (`temperature=0.0`, production prompt/schemas) and freezes its generated queries/tool calls.
 2. **Required slices (prevent averages from hiding regressions):**
