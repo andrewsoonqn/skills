@@ -21,7 +21,7 @@ Inspect the actual prompts, tool schemas, routing code, and runtime logs first (
 ## 2. Choose the Eval Tier(s)
 
 - **Tier 1: End-to-end simulation.** Use multi-turn simulations to test how the agent handles a task across turns. Give the simulated user a goal rather than a fixed script. Choose the grader for each question. For "Did the agent save the file?", check the file system. For "Was the explanation clear?", ask an LLM judge to read the reply. Repeat runs (`runs: N`, `pass: K/N`, using `100%` for safety/isolation invariants), treat `unverifiable` as `fail` (an evidence-capture bug), and support `--regrade` on saved runs.
-- **Tier 2: Component eval.** Use for repeatable sub-mechanisms (retrieval, routing, classification, skill trigger matching). Generate queries in **two blind stages** (query generator never sees the fixture/history) so phrasing does not leak, include a 15-20% negative/unanswerable slice, and enforce a strict **dev/tuning set vs blind held-out set** split (never claim an improvement from a dev score).
+- **Tier 2: Component eval.** Use for repeatable sub-mechanisms (retrieval, routing, classification, skill trigger matching). For search benchmarks that generate queries, use the [two-stage search recipe](references/architecture.md#search-benchmarks-with-generated-queries).
 
 ## 3. Operational Guardrails
 
