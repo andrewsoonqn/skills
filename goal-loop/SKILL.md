@@ -5,7 +5,7 @@ description: Metric-driven autoresearch and hill-climbing loop for optimization,
 
 # Goal Loop (Autoresearch)
 
-Outer convergence harness for metric-driven optimization. Calls `swarm` to run parallel hypothesis cohorts in isolated worktrees. For detailed prompt patterns and failure taxonomies, read [references/playbook.md](references/playbook.md).
+Outer convergence harness for metric-driven optimization. For detailed prompt patterns and failure taxonomies, read [references/playbook.md](references/playbook.md).
 
 **Escape hatch (small local tuning loops):** Run inline with `experiments.jsonl` logging and a clean fail-to-pass/variance check; skip spawning separate research, Ideator, and red-team subagents until stakes or compute justify them.
 
@@ -21,12 +21,12 @@ Outer convergence harness for metric-driven optimization. Calls `swarm` to run p
 1. **Red-team the evaluator first:** Spawn a blank-context adversarial subagent to try gaming/cheesing the metric and patch every exploit before pouring compute into the loop.
 2. **Generalize and stabilize:** Use fresh unseen test sets per generation (never overfit one static split) and verify low run-to-run variance on the same candidate. For compute-bound or anytime-budget tasks (such as 1-epoch pretraining where loss keeps dropping with more time), suggest pinning a fixed per-trial wall-clock or compute budget during hypothesis screening so architectures compare fairly before scaling up.
 
-## Phase 2: Cohort Loop (Swarm Inside the Loop)
+## Phase 2: Cohort Loop
 
 Repeat until target is met, ceiling is hit, or the user stops the run:
 
 1. **Ideate + Ceiling Check:** Run a dedicated **Ideator** subagent (reading profiling output, prior failures, and papers) to seed diverse hypotheses, plus a **Direction** check: *"What is the theoretical ceiling of the current design vs the problem's upper bound? If perfecting it still falls short, pivot."*
-2. **Parallel Isolated Cohort:** Use `swarm` to run each hypothesis in its own isolated worktree. Drop weak probes fast. Explicitly allow **non-monotonic jumps** (high-upside ideas that temporarily break correctness, then repair backward).
+2. **Parallel Isolated Cohort:** Keep concurrent changes to competing hypotheses in separate worktrees. Drop weak probes fast. Explicitly allow **non-monotonic jumps** (high-upside ideas that temporarily break correctness, then repair backward).
 3. **Record Per-Category Breakdowns and Enforce Logging:** Append every run (wins and losses) to `experiments.jsonl` with `model_id`, per-category score breakdown, raw evidence path, and concrete `failure_cause` (method wrong vs implementation bug vs variance). Validate deterministically before advancing:
    ```sh
    python3 ~/.agents/skills/goal-loop/scripts/check-log.py experiments.jsonl --generation <N>
