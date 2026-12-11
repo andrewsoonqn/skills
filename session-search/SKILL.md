@@ -5,7 +5,9 @@ description: Use when an answer or reusable lesson may exist in a past coding-ag
 
 # Session Search
 
-Use `cass` to search local coding-agent histories. The usual binary is
+When the environment exposes `search_sessions`, use it first for unified T3 and archive search. Keep the returned thread and message IDs for navigation. An archive-only hit has cass coordinates, not a T3 jump target. Never infer that two hits are the same session from titles or text alone.
+
+If the tool is unavailable, use `cass search --robot`. Use cass directly for indexing, readiness, and evidence packs. The usual binary is
 `~/.local/bin/cass` (`cass.exe` on Windows). It is machine-local and must never
 be committed.
 
@@ -16,8 +18,7 @@ CASS="${CASS:-$HOME/.local/bin/cass}"
 ```
 
 If that path is absent, try `command -v cass`. If the binary is still missing,
-install it from the latest release of
-`Dicklesworthstone/coding_agent_session_search`, then run `cass index`.
+report that archive search is unavailable. Do not install a stock replacement for a configured fork.
 
 ## Readiness
 
@@ -41,14 +42,11 @@ Start broad and bounded:
 ```bash
 "$CASS" search "close_notify vsftpd" --robot --limit 8
 "$CASS" search "ticket flow" --agent codex --robot --limit 8
-"$CASS" search "session rail" --agent claude_code --robot --limit 8
 "$CASS" search "skill pruning" --agent pi_agent --robot --limit 8
 "$CASS" search "frecency" --workspace /path/to/repo --robot --limit 8
 ```
 
-Useful provider slugs include `claude_code`, `codex`, `opencode`, `pi_agent`,
-`copilot`, and `gemini`. It is `claude_code`, not `claude`; an invalid slug may
-silently produce no hits. Check current slugs in `cass capabilities --json`.
+Check the current build with `cass capabilities --json`; capability names do not prove that a source was admitted to this archive.
 
 Search is hybrid-preferred by default, but semantic refinement may be absent.
 If zero hits appear, vary lexical clues: exact error strings, symbol names,
