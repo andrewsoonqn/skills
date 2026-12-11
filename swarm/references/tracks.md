@@ -1,8 +1,8 @@
 # Evidence and domain requirements
 
-- **Research:** Follow `research`. Cite primary sources for material claims, distinguish findings from inference, and identify unresolved questions or contrary evidence. For a proposed custom solution, check whether the repo or a standard library already supplies it.
+- **Research:** Model weights are frozen. An unfamiliar library may not be well represented in training; current APIs, upstream conventions, and recent state-of-the-art results may have changed since. For open design questions, check what the available evidence supports. Follow `research`. Cite primary sources for material claims, distinguish findings from inference, and identify unresolved questions or contrary evidence. For a proposed custom solution, check whether the repo or a standard library already supplies it.
 - **Implementation:** Verify the agreed behavior and interfaces, including where independently changed pieces meet.
-- **Competing approaches:** Compare materially different approaches on the same task and criteria. For a proposed pivot, identify the limit of the existing approach and the evidence for it.
+- **Moonshot (optional):** In competitive optimization or a high-upside problem where the current approach may hit a ceiling, a materially different approach is worth exploring. Compare alternatives on the same task and criteria. For a proposed pivot, identify the limit of the existing approach and the evidence for it.
 - **Adversarial code review:** Use the diff and spec in fresh context without the implementer's rationale. Return demonstrable failures: the triggering case, expected behavior, and evidence of actual behavior. Distinguish unverified concerns from findings. No demonstrated failures is a valid result.
 
 ## Domain Overlays (How to Attach)
