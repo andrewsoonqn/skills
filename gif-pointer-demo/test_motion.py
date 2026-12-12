@@ -11,10 +11,17 @@ class MotionTests(unittest.TestCase):
                 self.assertEqual(sum(times),ms or 1000)
                 if ms is None: self.assertEqual(times,[20]*50)
 
-    def test_one_forward_speed_peak_at_every_distance(self):
-        for dx in (50,169,170,429,430,700):
-            pts,_=path((20,100),(20+dx,100),viewport=(800,550))
-            speed=[b[0]-a[0] for a,b in zip(pts,pts[1:])]
-            self.assertTrue(all(a<=b+1e-9 for a,b in zip(speed[:25],speed[1:25])))
-            self.assertTrue(all(a>=b-1e-9 for a,b in zip(speed[25:],speed[26:])))
-            self.assertGreaterEqual(min(speed),0.79*dx/50)
+    def test_global_speed_scales_time_not_the_path(self):
+        import os, random
+        from unittest.mock import patch
+        rng = random.Random
+        def run(speed, duration=None):
+            with patch.dict(os.environ, GIF_CURSOR_SPEED=speed), patch('ghost_path.random.Random', side_effect=lambda: rng(47)):
+                return path((30,30),(700,450),total_ms=duration)
+        base,bt=run('1'); fast,ft=run('1.25'); slow,st=run('0.5'); baseline,et=run('1.25',625)
+        self.assertEqual([sum(x) for x in (bt,ft,st,et)], [1000,800,2000,500])
+        for a,b in zip(base[::5],fast[::4]):
+            self.assertEqual(a,b)
+        for a,b in zip(base,slow[::2]): self.assertEqual(a,b)
+        for bad in ['0','-1','nan','inf','fast']:
+            with self.assertRaises(ValueError): run(bad)
