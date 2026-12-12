@@ -3,7 +3,7 @@
 Model: sigma-lognormal-style submovements (Plamondon's kinematic theory of
 human movement), the same family of models used as the human-vs-bot feature
 space in BeCAPTCHA-Mouse (Pattern Recognition 2022). A move is decomposed into
-1-3 overlapping strokes, each with an asymmetric log-normal-like velocity
+1-3 sequential strokes with locally blended handoffs, each with an asymmetric log-normal-like velocity
 profile (peak ~40% into the stroke) and a slightly rotated direction, with the
 final stroke acting as a small corrective hook onto the target. This replaces
 the earlier single-Bezier approximation: one cubic Bezier has symmetric,
@@ -71,7 +71,7 @@ def path(start, finish, spread_override=None, viewport=None, total_ms=None):
     else:
         shares = [rng.uniform(0.5, 0.6), rng.uniform(0.78, 0.86), 1.0]
 
-    pts, cur, acc = [], start, 0.0
+    pts, cur, joins = [], start, []
     for i, s_share in enumerate(shares):
         target_share = shares[i]
         # endpoint of this stroke: fraction of the way to the target
@@ -83,6 +83,8 @@ def path(start, finish, spread_override=None, viewport=None, total_ms=None):
         stroke_dur = duration * (0.5 if i == 0 else 0.32 if i == 1 else 0.22)
         sp = _stroke_points(cur, (end[0] - cur[0], end[1] - cur[1]), stroke_dur, rng)
         pts.extend(sp if i == 0 else sp[1:])
+        if i + 1 < n_sub:
+            joins.append(len(pts) - 1)
         cur = sp[-1]  # Continue from the rendered endpoint, not the planned waypoint.
 
     if viewport:
@@ -114,14 +116,32 @@ def path(start, finish, spread_override=None, viewport=None, total_ms=None):
     if not math.isfinite(speed) or speed <= 0:
         raise ValueError('GIF_CURSOR_SPEED must be finite and positive')
     travel = max(1, round(travel / speed))
+    # Define the blend in normalized path time, not playback frames. The
+    # reference move has 50 intervals; speed changes only the sampling rate.
+    joins = [j / (len(pts) - 1) for j in joins]
+
+    def sample(t):
+        pos = min(1.0, max(0.0, t)) * (len(pts) - 1)
+        i = min(int(pos), len(pts) - 2)
+        return tuple(a + (b - a) * (pos - i) for a, b in zip(pts[i], pts[i+1]))
+
+    def blended(t):
+        point = sample(t)
+        if not joins or t < 3/50 or t > 47/50:
+            return point
+        gap = min(abs(t - j) for j in joins)
+        if gap >= 8/50:
+            return point
+        weight = (1 + math.cos(math.pi * gap / (8/50))) / 2
+        window = [sample(t + k/50) for k in range(-3, 4)]
+        return tuple(v + weight * (sum(axis)/7 - v) for v, axis in zip(point, zip(*window)))
+
     result, durations = [start], []
     elapsed = 0
     while elapsed < travel:
         step = min(DT_MS, travel-elapsed)
         elapsed += step
-        pos = elapsed / travel * (len(pts)-1)
-        i = min(int(pos), len(pts)-2)
-        result.append(tuple(a+(b-a)*(pos-i) for a,b in zip(pts[i],pts[i+1])))
+        result.append(blended(elapsed / travel))
         durations.append(step)
     result[-1] = finish
     return result, durations
