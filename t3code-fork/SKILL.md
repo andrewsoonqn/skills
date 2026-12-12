@@ -9,20 +9,12 @@ This checkout is a personal fork of `pingdotgg/t3code` (`upstream`) pushed to `a
 
 ## Branch rules
 
-- `main`: Pure fast-forward mirror of `upstream/main`. Never commit custom changes directly to `main`.
-- Feature branches: One small branch per logical feature off `main` (for example `fix/acp-devin-skill-menu`, `pi-extension-bridge`, `feat/routing-presets`).
-- Code layout: Put new logic in new isolated files and keep edits to existing upstream files to minimal wiring hooks.
-- Integration branch: Combine active feature branches on a single integration branch (for example `fork/live`) for the local build you run.
+Keep `main` a fast-forward mirror of `upstream/main`. Reserve local `fork/<name>` branches for changes you want in Beta, one branch per feature. Use any other feature branch name for work in progress. Leave `fork/live` to the updater.
 
-## Updating from upstream
+Beta watches upstream `main` and the committed tips of local `fork/` branches. When they change, the updater combines them in a private checkout, builds Beta, and verifies it. The running app stays open until you click Reload. To check for changes and start the build immediately, run `"$HOME/dev/t3code-fork-update/update.sh" --prepare`.
 
-1. Fetch `upstream` and fast-forward `main` to `upstream/main`.
-2. Rebase each active feature branch onto `main` (or restack with `git rebase --update-refs`).
-3. Rebuild `fork/live` from the rebased feature branches.
-4. Drop any feature branch once upstream ships an equivalent fix.
+Put new logic in isolated files and keep edits to existing upstream files to minimal wiring hooks.
 
 ## Local UI iteration
 
 From the fork checkout, run `npm run dev:desktop` for desktop UI changes or `npm run dev:web` for web-only changes. Keep the dev server running so Vite reloads edits without a DMG rebuild.
-
-Once the UI is ready to install, run `/Users/andrewsoon/dev/t3code-fork-update/update.sh --local --restart` to build the local fork and restart `T3 Code (Beta).app`.
