@@ -9,7 +9,7 @@ This checkout is a personal fork of `pingdotgg/t3code` (`upstream`) pushed to `a
 
 ## Branch rules
 
-Keep `main` a fast-forward mirror of `upstream/main`. Reserve local `fork/<name>` branches for changes you want in Beta, one branch per feature. Use any other feature branch name for work in progress. Reserve `fork/live` for legacy integration and `fork/base` for stable features. Start new features from `fork/base` when present. Leave it unchecked out. The staged updater merges upstream into it once, then rebases active features in private. Cache hits depend on the exact base and feature commits. A cached feature is still active.
+Keep `main` a fast-forward mirror of `upstream/main`. Reserve local `fork/<name>` branches for changes you want in Beta, one branch per feature. Use any other feature branch name for work in progress. Reserve `fork/live` for the last verified Beta (before Reload, not necessarily installed) and `fork/base` for stable features. Leave both unchecked out. Inspect the combined changes with `git diff upstream/main fork/live`. Start new features from `fork/base` when present. The staged updater merges upstream into it once, then rebases active features in private. Cache hits depend on the exact base and feature commits. A cached feature is still active.
 
 An older Beta without the background updater needs one desktop upgrade before it can offer Reload. After that, no activation is needed.
 
