@@ -11,11 +11,14 @@
 tmp/
 temp/
 .cache/
+__pycache__/
+*.pyc
 
 # Local/private scratch
 .local/
 private/
 .archive/
+/cua-driver
 /terminal-browser
 *.secret
 *.key

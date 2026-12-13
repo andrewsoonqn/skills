@@ -5,12 +5,17 @@
 require "yaml"
 
 root = ARGV[0] || File.expand_path("~/.agents/skills")
+real_root = File.realpath(root)
 errors = []
 checked = 0
 
 Dir.glob(File.join(root, "*", "{SKILL,REVIEW}.md")).sort.each do |path|
+  dir = File.dirname(path)
+  if File.symlink?(dir) && !File.realpath(dir).start_with?(real_root + File::SEPARATOR)
+    next
+  end
   checked += 1
-  folder = File.basename(File.dirname(path))
+  folder = File.basename(dir)
   text = File.read(path)
 
   if path.end_with?("/SKILL.md")
