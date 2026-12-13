@@ -9,7 +9,7 @@
 
 Attach an overlay to a worker brief only when that worker's slice touches the domain:
 
-- **UI slice:** Tell the worker to follow `frontend-design` and `walkthrough`, and pass `frontend-design/REVIEW.md` + captured screenshots to its blind reviewer.
+- **UI slice:** Tell the worker to follow `frontend-design` and `verify-app`, and pass `frontend-design/REVIEW.md` + captured screenshots to its blind reviewer.
 - **Demo / deadline slice:** Build the decisive interaction first, wire the shortest end-to-end path through the riskiest real dependency, and keep seeded/mocked data visibly distinct from live results. Before demoing or submitting, pass these four readiness checks to the blind reviewer:
   1. Decisive interaction works end-to-end from a fresh start without hidden manual setup.
   2. Mocked or seeded data is visibly distinct from live results and nothing unverified is claimed as live.
