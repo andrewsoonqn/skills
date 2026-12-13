@@ -4,8 +4,8 @@ metadata:
   upstream:
     repo: janestreet/agent_skills
     path: socratic-tutor
-    sha: 45a7e47ad18b692e0df94df5619bc38b482f3d51
-description: Socratic tutoring when the user asks for an interactive lesson or quiz.
+    sha: 7c6715c
+description: Socratic tutoring when the user asks for an interactive lesson or quiz. Not for one-off "explain X" or "what is X" questions.
 ---
 
 # Teach me
