@@ -9,21 +9,21 @@ Choose the model, provider, and thinking effort for a delegated task using the e
 
 Use the Codex harness for OpenAI models. In T3, select `codex` with the bare model ID and `reasoningEffort`. Pi agents cannot switch harnesses. Use a Codex delegation for OpenAI work rather than a Pi model override.
 
-## Model profiles (from local evals)
+## Model profiles (Nov-Dec 2026 local evals)
 
 ### `codex` / `gpt-6.3-astra` - fast general-purpose workhorse
 - **Best for:** Repo scouting, docs/API research (`reasoningEffort: "low"`), and fast read-only static diff review (`reasoningEffort: "medium"`).
-- **Historical evidence:** Pi `gpt-6.2-astra` scored 21/21 on static diff reviews at `medium` (5.3s median, 7.1s p90) across spec drift, race conditions, security traversal, lease fencing, and clean controls.
+- **Strengths:** High accuracy and low latency on static diff reviews across spec drift, race conditions, security traversal, lease fencing, and clean controls (measured on `gpt-6.2-astra` before upgrading to `gpt-6.3-astra`).
 - **Nuance:** Same model family as `gpt-6.2-sol`, so pair with a cross-family reviewer when auditing `gpt-6.2-sol` output to avoid shared blind spots.
 
 ### `pi` / `soclaas/x-test-2` (DeepSeek V4.1 Flash) - cross-family static reviewer
 - **Best for:** Blind or adversarial cross-family static diff review (`thinking: "medium"`) with zero OpenAI/Antigravity quota cost.
-- **Evidence:** Matched `gpt-6.2-astra` at 21/21 on static diff reviews at `medium` (10.0s median, 13.8s p90) and edged out Astra on subtle spec-drift catches in earlier trials.
-- **Nuance:** **Keep out of multi-turn tool-calling execution.** In executable verification trials at `low`, it passed 24/24 but ran 5x slower (22.2s median, 40.1s p90) than `x-test-1`.
+- **Strengths:** Matched Astra on static diff reviews and caught subtle spec-drift issues well.
+- **Nuance:** **Keep out of multi-turn tool-calling execution.** In executable verification trials at `low`, it passed reliably but ran ~5x slower than `x-test-1`.
 
 ### `pi` / `soclaas/x-test-1` (GLM 5.3 Flash) - fast tool-calling verifier and mechanical executor
 - **Best for:** Executable build, test, and runtime verification, plus bounded mechanical edits (`thinking: "low"`), at zero OpenAI/Antigravity quota cost.
-- **Evidence:** Scored 24/24 in 4.1s median / 7.6s p90 (nearly 2x faster than `gpt-6.2-sol:low` at 7.9s and 5x faster than `x-test-2:low` at 22.2s), with honest pass/fail reporting on exit-code and blocked-environment traps.
+- **Strengths:** Fastest tool-calling verifier in local trials (~2x faster than `gpt-6.2-sol:low` and ~5x faster than `x-test-2:low`), with honest pass/fail reporting on exit-code and blocked-environment traps.
 - **Nuance:** Keep to bounded verification and mechanical tasks; do not use for ambiguous architecture or deep debugging.
 
 ### `pi` / `soclaas/qwen3.8:27b` - additive parallel research lane
