@@ -1,5 +1,5 @@
 #!/Library/Frameworks/Python.framework/Versions/3.13/bin/python3
-"""End-to-end tests for record_app.py (raw verify, fail-to-pass, annotated MP4 and GIF)."""
+"""End-to-end tests for record_app.py (record raw/annotated, KeyCastr bezel, stamp verify/caption)."""
 from __future__ import annotations
 
 import json
@@ -58,11 +58,13 @@ FIXTURE_HTML = """<!doctype html>
 """
 
 
-def run_cli(plan: dict, out: Path | None, mode: str) -> subprocess.CompletedProcess:
-    cmd = [PYTHON, str(SCRIPT), "--plan", "-", "--mode", mode]
-    if out is not None:
-        cmd.extend(["--out", str(out)])
-    return subprocess.run(cmd, input=json.dumps(plan), text=True, capture_output=True)
+def run_cli(args: list[str], stdin_obj=None) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [PYTHON, str(SCRIPT), *args],
+        input=json.dumps(stdin_obj) if stdin_obj is not None else None,
+        text=True,
+        capture_output=True,
+    )
 
 
 def main() -> None:
@@ -72,61 +74,77 @@ def main() -> None:
         html.write_text(FIXTURE_HTML)
         url = html.as_uri()
 
-        # 1. Raw fail check: asserting missing text must return non-zero
-        fail_plan = {
-            "url": url,
-            "viewport": [800, 500],
-            "steps": [
-                {"stage": "1/1 Expect missing item", "action": "assert_text", "selector": "#list", "contains": "NotThere", "timeout_ms": 500}
-            ],
-        }
-        r_fail = run_cli(fail_plan, None, "raw")
-        assert r_fail.returncode == 1, f"Expected exit 1 on failed assertion, got {r_fail.returncode}"
-        assert json.loads(r_fail.stdout)["ok"] is False
-
-        # 2. Raw pass check
-        pass_plan = {
+        plan = {
             "url": url,
             "viewport": [800, 500],
             "cursor_speed": 2.0,
             "steps": [
-                {"stage": "1/3 Type task", "action": "type", "selector": "#task-input", "text": "Ship verify-app"},
-                {"stage": "2/3 Hover and click Add", "action": "click", "selector": "#add-btn"},
-                {"stage": "3/3 Confirm item added", "action": "assert_text", "selector": "#list li", "contains": "Ship verify-app"},
+                {"stage": "1/3 Type task", "caption": "Type task", "action": "type", "selector": "#task-input", "text": "Ship it"},
+                {"stage": "2/3 Submit with Enter", "caption": "Submit via keyboard", "action": "press", "key": "Enter"},
+                {"stage": "3/3 Hover Add tooltip", "caption": "Hover tooltip", "action": "move", "selector": "#add-btn", "hover_ms": 400},
             ],
         }
-        r_raw = run_cli(pass_plan, None, "raw")
-        assert r_raw.returncode == 0, f"Raw pass failed: {r_raw.stderr}\n{r_raw.stdout}"
+
+        # 1. Raw mode
+        r_raw = run_cli(["record", "--plan", "-", "--mode", "raw"], plan)
+        assert r_raw.returncode == 0, f"Raw failed: {r_raw.stderr}\n{r_raw.stdout}"
         assert json.loads(r_raw.stdout)["ok"] is True
 
-        # 3. Annotated MP4 capture
-        mp4 = tmp / "proof.mp4"
-        r_mp4 = run_cli(pass_plan, mp4, "annotated")
-        assert r_mp4.returncode == 0, f"MP4 capture failed: {r_mp4.stderr}\n{r_mp4.stdout}"
-        assert mp4.exists() and mp4.stat().st_size > 10_000, "MP4 missing or too small"
+        # 2. Annotated record (clean video + marks + KeyCastr bezel, zero top pill)
+        raw_mp4 = tmp / "raw.mp4"
+        marks = tmp / "marks.json"
+        r_rec = run_cli(["record", "--plan", "-", "--out", str(raw_mp4), "--marks", str(marks), "--mode", "annotated"], plan)
+        assert r_rec.returncode == 0, f"Record failed: {r_rec.stderr}\n{r_rec.stdout}"
+        assert raw_mp4.exists() and raw_mp4.stat().st_size > 10_000
+        mdata = json.loads(marks.read_text())
+        assert len(mdata["stages"]) == 3
+
+        # 3. Stamp rejects missing verdicts with exit 2
+        bad_out = tmp / "bad.mp4"
+        r_bad = run_cli(
+            ["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(bad_out), "--verdicts", "-"],
+            [{"stage": 1, "verdict": "PASS"}],
+        )
+        assert r_bad.returncode == 2, f"Expected exit 2 on missing verdicts, got {r_bad.returncode}"
+
+        # 4. Stamp with FAIL verdict returns exit 1 and writes valid MP4
+        fail_out = tmp / "fail.mp4"
+        r_fail = run_cli(
+            ["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(fail_out), "--verdicts", "-"],
+            [
+                {"stage": 1, "verdict": "PASS"},
+                {"stage": 2, "verdict": "FAIL", "reason": "Simulated visual fail"},
+                {"stage": 3, "verdict": "PASS"},
+            ],
+        )
+        assert r_fail.returncode == 1, f"Expected exit 1 on FAIL verdict, got {r_fail.returncode}"
+        assert fail_out.exists() and fail_out.stat().st_size > 10_000
+
+        # 5. Stamp with all PASS verdicts returns exit 0 and valid H.264 MP4
+        pass_out = tmp / "verified.mp4"
+        r_pass = run_cli(
+            ["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(pass_out), "--verdicts", "-"],
+            [
+                {"stage": 1, "verdict": "PASS"},
+                {"stage": 2, "verdict": "PASS"},
+                {"stage": 3, "verdict": "PASS"},
+            ],
+        )
+        assert r_pass.returncode == 0, f"Verify stamp failed: {r_pass.stderr}\n{r_pass.stdout}"
         probe = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height", "-of", "json", str(mp4)],
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height", "-of", "json", str(pass_out)],
             text=True, capture_output=True, check=True,
         )
         stream = json.loads(probe.stdout)["streams"][0]
-        assert stream["codec_name"] == "h264", f"Unexpected codec: {stream}"
-        assert stream["width"] == 800 and stream["height"] == 500
+        assert stream["codec_name"] == "h264" and stream["width"] == 800 and stream["height"] == 500
 
-        # 4. Annotated GIF capture (short micro-interaction)
-        gif = tmp / "hover.gif"
-        gif_plan = {
-            "url": url,
-            "viewport": [800, 500],
-            "cursor_speed": 2.0,
-            "steps": [
-                {"stage": "Hover Add button", "action": "move", "selector": "#add-btn", "hover_ms": 400},
-            ],
-        }
-        r_gif = run_cli(gif_plan, gif, "annotated")
-        assert r_gif.returncode == 0, f"GIF capture failed: {r_gif.stderr}\n{r_gif.stdout}"
-        assert gif.exists() and gif.read_bytes()[:6] in (b"GIF87a", b"GIF89a"), "Invalid GIF output"
+        # 6. Caption stamp (no verdicts) outputs valid GIF
+        cap_gif = tmp / "caption.gif"
+        r_cap = run_cli(["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(cap_gif)])
+        assert r_cap.returncode == 0, f"Caption GIF failed: {r_cap.stderr}\n{r_cap.stdout}"
+        assert cap_gif.exists() and cap_gif.read_bytes()[:6] in (b"GIF87a", b"GIF89a")
 
-    print("test_record_app: all 4 cases passed")
+    print("test_record_app: all 6 cases passed")
 
 
 if __name__ == "__main__":
