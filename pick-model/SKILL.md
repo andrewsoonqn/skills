@@ -7,11 +7,13 @@ description: Model profiles, eval findings, and selection nuances for choosing a
 
 Choose the model, provider, and thinking effort for a delegated task using the empirical strengths, failure modes, and latency tradeoffs below rather than a rigid table. Per-session overrides in the user's prompt always take precedence (for example, when burning a specific provider's weekly quota).
 
+Use the Codex harness for OpenAI models. In T3, select `codex` with the bare model ID and `reasoningEffort`. Pi agents cannot switch harnesses. Use a Codex delegation for OpenAI work rather than a Pi model override.
+
 ## Model profiles (from local evals)
 
-### `pi` / `openai-codex/gpt-6.2-astra` - fast general-purpose workhorse
-- **Best for:** Repo scouting, docs/API research (`thinking: "low"`), and fast read-only static diff review (`thinking: "medium"`).
-- **Evidence:** Scored 21/21 on static diff reviews at `medium` (5.3s median, 7.1s p90) across spec drift, race conditions, security traversal, lease fencing, and clean controls.
+### `codex` / `gpt-6.3-astra` - fast general-purpose workhorse
+- **Best for:** Repo scouting, docs/API research (`reasoningEffort: "low"`), and fast read-only static diff review (`reasoningEffort: "medium"`).
+- **Historical evidence:** Pi `gpt-6.2-astra` scored 21/21 on static diff reviews at `medium` (5.3s median, 7.1s p90) across spec drift, race conditions, security traversal, lease fencing, and clean controls.
 - **Nuance:** Same model family as `gpt-6.2-sol`, so pair with a cross-family reviewer when auditing `gpt-6.2-sol` output to avoid shared blind spots.
 
 ### `pi` / `soclaas/x-test-2` (DeepSeek V4.1 Flash) - cross-family static reviewer
@@ -25,10 +27,10 @@ Choose the model, provider, and thinking effort for a delegated task using the e
 - **Nuance:** Keep to bounded verification and mechanical tasks; do not use for ambiguous architecture or deep debugging.
 
 ### `pi` / `soclaas/qwen3.8:27b` - additive parallel research lane
-- **Best for:** Running in parallel alongside `gpt-6.2-astra` (`thinking: "medium"`) when broader open-source ecosystem or non-English source coverage helps.
+- **Best for:** Running in parallel alongside the primary Astra researcher (`thinking: "medium"`) when broader open-source ecosystem or non-English source coverage helps.
 
-### `pi` / `openai-codex/gpt-6.2-sol` - deep-code specialist
-- **Best for:** Hard bugs, concurrency/race conditions, and complex architecture (`thinking: "medium"`, escalate to `"high"` on hard bugs).
+### `codex` / `gpt-6.2-sol` - deep-code specialist
+- **Best for:** Hard bugs, concurrency/race conditions, and complex architecture (`reasoningEffort: "medium"`, escalate to `"high"` on hard bugs).
 - **Nuance:** Slowest and heaviest option in the OpenAI lineup; avoid spending it on scouting, mechanical edits, or routine verification where Astra or `x-test-1` match accuracy at much lower latency.
 
 ## Selection guidelines
