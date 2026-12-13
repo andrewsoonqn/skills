@@ -9,6 +9,7 @@ Every draw() returns a fresh PIL RGB Image (480x280) with a light background.
 """
 from __future__ import annotations
 from PIL import Image, ImageDraw, ImageFont
+from key_bezel import Bezel
 
 W, H = 480, 280
 BG = "#f5f6f8"
@@ -167,8 +168,24 @@ class Recorder:
     """Collects (PIL image, duration ms) frames and saves a verified looping GIF."""
     def __init__(self):
         self.frames, self.durations = [], []
+        self.keys = Bezel()
+        self.elapsed = 0
+
+    def press(self, keyboard, spec):
+        self.keys.press(keyboard, spec, self.elapsed)
+
+    def insert_text(self, keyboard, text):
+        self.keys.insert_text(keyboard, text, self.elapsed)
+
     def add(self, img, ms=25):
-        self.frames.append(img); self.durations.append(ms)
+        if not self.keys.rows:
+            self.frames.append(img)
+            self.durations.append(ms)
+        else:
+            for frame, duration in self.keys.frames(img, self.elapsed, ms):
+                self.frames.append(frame)
+                self.durations.append(duration)
+        self.elapsed += ms
     def hold(self, img, ms):
         while ms > 0:
             step = min(ms, 500); self.add(img, step); ms -= step

@@ -14,5 +14,6 @@ When asked for an animated GIF or motion study of a UI interaction, animate the 
 - Every demo gets the pointer, including self-playing ones (progress bars, toasts, auto-cycling tabs): have the pointer visibly trigger the state change, for example click to start the upload, click to dismiss. A UI event that no one triggered reads as fake.
 - Exceptions: skip the synthetic pointer only when the user asks for a raw recording, or when the footage already shows a real OS cursor (double cursors look broken).
 - Base pixels: when a real screenshot of the actual UI exists, use it as the source. Otherwise render the component's real states per frame. Never hand-draw the UI in a way that misrepresents it.
-- Add no labels, captions, or other alterations beyond the pointer and click rings unless asked.
+- Show scripted keystrokes by default. With `playwright.sync_api`, use one `demo_components.Recorder` per recording. Call `rec.press(page.keyboard, "Enter")` or `rec.insert_text(page.keyboard, "hello")` to send the input and record its badge together. After each action, pass the updated screenshot with pointer and rings to `rec.add(image, ms)` or `rec.hold(image, ms)`. Save with `rec.save(path)`. The recorder groups rapid typing and fades badges without extending the recording.
+- Use safe sample text. Keep secrets and private input out of recordings. Skip badges for raw footage or an existing keyboard overlay. Add no other labels or captions unless asked.
 - Before returning the path, verify the GIF decodes, has the expected frame count and size, and loops.
