@@ -70,7 +70,7 @@ Keep the original video, marks, verdicts, and optional edits in separate files. 
 }
 ```
 
-Use `PASS`, `FAIL`, or `INCONCLUSIVE` with a concise factual observation for every stage. The older flat `steps` format takes one verdict per action and accepts a bare array with optional `reason`. Only grouped judgments require a matching digest.
+Use `PASS`, `FAIL`, or `INCONCLUSIVE` with a concise factual observation for every stage. The older flat `steps` format takes one verdict per action and accepts a bare array with optional `reason`. Grouped judgments and judgments using `expected_errors` require a matching digest.
 
 ```sh
 ~/.agents/skills/verify-app/scripts/record_app.py stamp \
@@ -78,7 +78,22 @@ Use `PASS`, `FAIL`, or `INCONCLUSIVE` with a concise factual observation for eve
   --verdicts /tmp/verdicts.json --edits /tmp/edits.json
 ```
 
-Omit `--edits` for the original order and framing. Omit `--verdicts` for neutral captions. Use the source directly for an uncaptioned demo. Verified output shows the expectation, then the observation on a held frame, then the tally. Exit 1 indicates a failed or inconclusive verdict, failed stage, or runtime error. Exit 2 indicates invalid judgment or edit input. The legacy `--ignore-runtime-errors` covers all runtime errors. Use only when each is independently accounted for, such as an intentional rejection.
+Omit `--edits` for the original order and framing. Omit `--verdicts` for neutral captions. Use the source directly for an uncaptioned demo. Verified output shows the expectation, then the observation on a held frame, then the tally. Exit 1 indicates a failed or inconclusive verdict, failed stage, or runtime error. Exit 2 indicates invalid judgment or edit input.
+
+### Expected errors
+
+Use zero-based indices in the original marks arrays. For example, if the first failed request and first console entry both report the same intended rejection, include both references on the corresponding verdict.
+
+```json
+{
+  "stage": 4,
+  "verdict": "PASS",
+  "observation": "Empty title rejected with HTTP 400 as required",
+  "expected_errors": ["failed_requests:0", "console_errors:0"]
+}
+```
+
+Match each entry to the specific action and contract. A status code alone cannot establish that two reports belong together. Valid sources are `failed_requests`, `console_errors`, and `page_errors`. Unknown or repeated references invalidate the input. The renderer preserves the marks, counts only uncited reports in `runtime_errors`, and lists their references in `unaccounted_errors`. A failed action or verdict still counts even when all reports are expected.
 
 ### Optional edits
 

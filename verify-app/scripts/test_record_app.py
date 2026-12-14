@@ -368,8 +368,55 @@ def main() -> None:
         assert result.returncode == 1, (result.stdout, result.stderr)
         info = json.loads(result.stdout)
         assert info["inconclusive"] == 1 and info["failed"] == info["passed"] == 0
+        # One deliberate rejection can appear in two independent logs.
+        import hashlib
+
+        evidence = json.loads(marks.read_text())
+        evidence.update(failed_requests=["400 /todos/1"], console_errors=["HTTP 400"])
+        verdict.update(verdict="PASS", observation="Empty title rejected with HTTP 400")
+        refs = ["failed_requests:0", "console_errors:0"]
+
+        def check_errors(expected, exit_code, remaining=None):
+            marks.write_text(json.dumps(evidence))
+            original = marks.read_bytes()
+            payload["marks_sha256"] = hashlib.sha256(original).hexdigest()
+            verdict["expected_errors"] = expected
+            run = run_cli(args, payload)
+            assert run.returncode == exit_code, (run.stdout, run.stderr)
+            assert marks.read_bytes() == original
+            if remaining is not None:
+                report = json.loads(run.stdout)
+                assert report["runtime_errors"] == remaining
+                assert report["ok"] == (exit_code == 0)
+                assert report["unaccounted_errors"] == sorted(
+                    (
+                        set(refs)
+                        | ({"page_errors:0"} if evidence["page_errors"] else set())
+                    )
+                    - set(expected)
+                )
+
+        null_file = tmp / "null.json"
+        null_file.write_text("null")
+        assert run_cli([*args[:-1], str(null_file)]).returncode == 2
+        check_errors([*refs, refs[0]], 2)
+        check_errors(["page_errors:0"], 2)
+        check_errors(["failed_requests:1"], 2)
+        check_errors("failed_requests:0", 2)
+        check_errors(refs, 0, 0)
+        check_errors(refs[:1], 1, 1)
+        evidence["page_errors"] = ["uncaught exception"]
+        check_errors(refs, 1, 1)
+        assert run_cli([*args, "--ignore-runtime-errors"], payload).returncode == 2
+
         edits.write_text('[{"stage":1,"trim_end":100}]')
         assert run_cli(args, payload).returncode == 2
+
+        evidence["stages"][0]["action"] = "click"
+        marks.write_text(json.dumps(evidence))
+        edits.write_text('[{"stage":1}]')
+        stale = run_cli(args, payload)
+        assert stale.returncode == 2 and "marks_sha256" in stale.stdout
 
     print("test_record_app: legacy and grouped cases passed")
 

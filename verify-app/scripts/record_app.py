@@ -891,7 +891,7 @@ def run_stamp(
     marks_path: Path,
     out_path: Path,
     verdicts_raw: dict | list | None,
-    ignore_runtime_errors: bool = False,
+    *,
     edits=None,
 ) -> dict:
     marks = json.loads(marks_path.read_text())
@@ -903,17 +903,25 @@ def run_stamp(
     verdict_map: dict[int, dict] = {}
     verify_mode = verdicts_raw is not None
 
+    unaccounted = {
+        f"{kind}:{index}"
+        for kind in ("console_errors", "page_errors", "failed_requests")
+        for index in range(len(marks.get(kind, [])))
+    }
     shots = list(shots_for(stages, edits, verify_mode))
     if verify_mode:
         grouped = any("actions" in stage and "action" not in stage for stage in stages)
-        if grouped and (
-            not isinstance(verdicts_raw, dict)
-            or verdicts_raw.get("marks_sha256") != fingerprint(marks_path)
-        ):
-            raise ValueError("Grouped verdicts require the matching marks_sha256")
         vlist = (
             verdicts_raw["verdicts"] if isinstance(verdicts_raw, dict) else verdicts_raw
         )
+        # Positional references are meaningful only for this exact marks file.
+        if (grouped or any("expected_errors" in item for item in vlist)) and (
+            not isinstance(verdicts_raw, dict)
+            or verdicts_raw.get("marks_sha256") != fingerprint(marks_path)
+        ):
+            raise ValueError(
+                "Grouped verdicts and error references require matching marks_sha256"
+            )
         for item in vlist:
             st = int(item["stage"])
             v = str(item["verdict"]).upper()
@@ -923,13 +931,26 @@ def run_stamp(
                 raise ValueError(
                     f"Invalid verdict {v!r} for stage {st}; expected PASS, FAIL or INCONCLUSIVE"
                 )
-            if grouped and not str(item.get("observation") or "").strip():
-                raise ValueError("Each grouped verdict requires an observation")
+            refs = item.get("expected_errors", [])
+            if not isinstance(refs, list):
+                raise TypeError("expected_errors must be a list of error references")
+            observation = item.get("observation")
+            if (grouped or refs) and (
+                not isinstance(observation, str) or not observation.strip()
+            ):
+                raise ValueError(f"Stage {st} requires an observation")
+            for ref in refs:
+                if not isinstance(ref, str) or ref not in unaccounted:
+                    raise ValueError(
+                        f"Unknown or repeated error reference {ref!r} for stage {st}"
+                    )
+                unaccounted.remove(ref)
             verdict_map[st] = {**item, "verdict": v}
         missing = [s["stage"] for s in stages if s["stage"] not in verdict_map]
         if missing:
             raise ValueError(f"Missing verdicts for stages: {missing}")
 
+    runtime_errs = len(unaccounted)
     fps = 20
     tmp_dir = Path(tempfile.mkdtemp(prefix="verify-stamp-"))
     try:
@@ -998,20 +1019,11 @@ def run_stamp(
                 clock += 1.2
             clock += shot.get("hold", 0)
 
-        runtime_errs = sum(
-            len(marks.get(k, []))
-            for k in ("console_errors", "page_errors", "failed_requests")
-        )
         passed_n = sum(v["verdict"] == "PASS" for v in verdict_map.values())
         failed_n = sum(v["verdict"] == "FAIL" for v in verdict_map.values())
         uncertain = len(verdict_map) - passed_n - failed_n
         incomplete = any(s.get("ok") is False for s in stages)
-        ok = not (
-            failed_n
-            or uncertain
-            or incomplete
-            or (runtime_errs and not ignore_runtime_errors)
-        )
+        ok = not (failed_n or uncertain or incomplete or runtime_errs)
         if verify_mode:
             summary_text = f"{passed_n}/{len(verdict_map)} passed"
             if failed_n:
@@ -1021,7 +1033,9 @@ def run_stamp(
             if incomplete:
                 summary_text += ", action failed"
             if runtime_errs:
-                summary_text += f", {runtime_errs} runtime errors"
+                summary_text += (
+                    f", {runtime_errs} runtime error{'s' if runtime_errs != 1 else ''}"
+                )
             summary_status = (
                 "pass"
                 if ok
@@ -1050,6 +1064,7 @@ def run_stamp(
         "failed": failed_n if verify_mode else None,
         "inconclusive": uncertain if verify_mode else None,
         "runtime_errors": runtime_errs,
+        "unaccounted_errors": sorted(unaccounted),
     }
 
 
@@ -1088,7 +1103,6 @@ def main() -> int:
         help="LM judge verdicts JSON path or '-' for stdin (omit for neutral caption mode)",
     )
     p_st.add_argument("--edits", help="JSON shot list in playback order")
-    p_st.add_argument("--ignore-runtime-errors", action="store_true")
 
     args = parser.parse_args()
     if args.cmd == "record":
@@ -1101,20 +1115,21 @@ def main() -> int:
         return 0 if res["ok"] else 1
 
     verdicts_raw = None
-    if args.verdicts:
-        v_txt = (
-            sys.stdin.read()
-            if args.verdicts == "-"
-            else Path(args.verdicts).read_text()
-        )
-        verdicts_raw = json.loads(v_txt)
     try:
+        if args.verdicts is not None:
+            v_txt = (
+                sys.stdin.read()
+                if args.verdicts == "-"
+                else Path(args.verdicts).read_text()
+            )
+            verdicts_raw = json.loads(v_txt)
+            if not isinstance(verdicts_raw, (dict, list)):
+                raise ValueError("Expected a verdict object or list")
         res = run_stamp(
             Path(args.in_path).resolve(),
             Path(args.marks).resolve(),
             Path(args.out).resolve(),
             verdicts_raw,
-            ignore_runtime_errors=args.ignore_runtime_errors,
             edits=json.loads(Path(args.edits).read_text()) if args.edits else None,
         )
     except (ValueError, TypeError, KeyError) as exc:

@@ -25,7 +25,7 @@ Use the real target surface. Choose evidence that distinguishes success from a c
 
 Review original footage for motion and use the [frontend rubric](../frontend-design/REVIEW.md) for visual quality. If video input is unavailable, inspect time-ordered frames around the relevant moments and state any limitations. A pair of stills cannot establish a smooth transition. For independent review, supply the brief, rubric, and original evidence without a proposed verdict.
 
-Inspect runtime errors, failed actions, and network observations in context. Distinguish an expected rejection from an unrelated error. For each claim, record the verdict, the factual observation, and where to find it in the evidence.
+Inspect runtime errors, failed actions, and network observations in context. When a claim calls for a rejection, explain the expected behavior in the verdict's observation and cite each matching log entry in `expected_errors` (see [error references](references/record.md#expected-errors)). Unaccounted errors still fail verification. For each claim, record the verdict, the factual observation, and where to find it in the evidence.
 
 - `PASS` - the evidence establishes the expected behavior.
 - `FAIL` - the evidence contradicts it. For implementation tasks, fix the cause and recheck affected behavior.
