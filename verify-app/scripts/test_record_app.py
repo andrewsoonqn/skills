@@ -1,5 +1,6 @@
 #!/Library/Frameworks/Python.framework/Versions/3.13/bin/python3
 """End-to-end tests for record_app.py (record raw/annotated, KeyCastr bezel, stamp verify/caption)."""
+
 from __future__ import annotations
 
 import json
@@ -61,6 +62,7 @@ FIXTURE_HTML = """<!doctype html>
 def run_cli(args: list[str], stdin_obj=None) -> subprocess.CompletedProcess:
     return subprocess.run(
         [PYTHON, str(SCRIPT), *args],
+        check=False,
         input=json.dumps(stdin_obj) if stdin_obj is not None else None,
         text=True,
         capture_output=True,
@@ -79,9 +81,26 @@ def main() -> None:
             "viewport": [800, 500],
             "cursor_speed": 2.0,
             "steps": [
-                {"stage": "1/3 Type task", "caption": "Type task", "action": "type", "selector": "#task-input", "text": "Ship it"},
-                {"stage": "2/3 Submit with Enter", "caption": "Submit via keyboard", "action": "press", "key": "Enter"},
-                {"stage": "3/3 Hover Add tooltip", "caption": "Hover tooltip", "action": "move", "selector": "#add-btn", "hover_ms": 400},
+                {
+                    "stage": "1/3 Type task",
+                    "caption": "Type task",
+                    "action": "type",
+                    "selector": "#task-input",
+                    "text": "Ship it",
+                },
+                {
+                    "stage": "2/3 Submit with Enter",
+                    "caption": "Submit via keyboard",
+                    "action": "press",
+                    "key": "Enter",
+                },
+                {
+                    "stage": "3/3 Hover Add tooltip",
+                    "caption": "Hover tooltip",
+                    "action": "move",
+                    "selector": "#add-btn",
+                    "hover_ms": 400,
+                },
             ],
         }
 
@@ -93,7 +112,20 @@ def main() -> None:
         # 2. Annotated record (clean video + marks + KeyCastr bezel, zero top pill)
         raw_mp4 = tmp / "raw.mp4"
         marks = tmp / "marks.json"
-        r_rec = run_cli(["record", "--plan", "-", "--out", str(raw_mp4), "--marks", str(marks), "--mode", "annotated"], plan)
+        r_rec = run_cli(
+            [
+                "record",
+                "--plan",
+                "-",
+                "--out",
+                str(raw_mp4),
+                "--marks",
+                str(marks),
+                "--mode",
+                "annotated",
+            ],
+            plan,
+        )
         assert r_rec.returncode == 0, f"Record failed: {r_rec.stderr}\n{r_rec.stdout}"
         assert raw_mp4.exists() and raw_mp4.stat().st_size > 10_000
         mdata = json.loads(marks.read_text())
@@ -102,49 +134,211 @@ def main() -> None:
         # 3. Stamp rejects missing verdicts with exit 2
         bad_out = tmp / "bad.mp4"
         r_bad = run_cli(
-            ["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(bad_out), "--verdicts", "-"],
+            [
+                "stamp",
+                "--in",
+                str(raw_mp4),
+                "--marks",
+                str(marks),
+                "--out",
+                str(bad_out),
+                "--verdicts",
+                "-",
+            ],
             [{"stage": 1, "verdict": "PASS"}],
         )
-        assert r_bad.returncode == 2, f"Expected exit 2 on missing verdicts, got {r_bad.returncode}"
+        assert r_bad.returncode == 2, (
+            f"Expected exit 2 on missing verdicts, got {r_bad.returncode}"
+        )
 
         # 4. Stamp with FAIL verdict returns exit 1 and writes valid MP4
         fail_out = tmp / "fail.mp4"
         r_fail = run_cli(
-            ["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(fail_out), "--verdicts", "-"],
+            [
+                "stamp",
+                "--in",
+                str(raw_mp4),
+                "--marks",
+                str(marks),
+                "--out",
+                str(fail_out),
+                "--verdicts",
+                "-",
+            ],
             [
                 {"stage": 1, "verdict": "PASS"},
                 {"stage": 2, "verdict": "FAIL", "reason": "Simulated visual fail"},
                 {"stage": 3, "verdict": "PASS"},
             ],
         )
-        assert r_fail.returncode == 1, f"Expected exit 1 on FAIL verdict, got {r_fail.returncode}"
+        assert r_fail.returncode == 1, (
+            f"Expected exit 1 on FAIL verdict, got {r_fail.returncode}"
+        )
         assert fail_out.exists() and fail_out.stat().st_size > 10_000
 
         # 5. Stamp with all PASS verdicts returns exit 0 and valid H.264 MP4
         pass_out = tmp / "verified.mp4"
         r_pass = run_cli(
-            ["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(pass_out), "--verdicts", "-"],
+            [
+                "stamp",
+                "--in",
+                str(raw_mp4),
+                "--marks",
+                str(marks),
+                "--out",
+                str(pass_out),
+                "--verdicts",
+                "-",
+            ],
             [
                 {"stage": 1, "verdict": "PASS"},
                 {"stage": 2, "verdict": "PASS"},
                 {"stage": 3, "verdict": "PASS"},
             ],
         )
-        assert r_pass.returncode == 0, f"Verify stamp failed: {r_pass.stderr}\n{r_pass.stdout}"
+        assert r_pass.returncode == 0, (
+            f"Verify stamp failed: {r_pass.stderr}\n{r_pass.stdout}"
+        )
         probe = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height", "-of", "json", str(pass_out)],
-            text=True, capture_output=True, check=True,
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=codec_name,width,height,duration",
+                "-of",
+                "json",
+                str(pass_out),
+            ],
+            text=True,
+            capture_output=True,
+            check=True,
         )
         stream = json.loads(probe.stdout)["streams"][0]
-        assert stream["codec_name"] == "h264" and stream["width"] == 800 and stream["height"] == 500
+        content_s = sum(s["end_s"] - s["start_s"] for s in mdata["stages"])
+        assert abs(float(stream["duration"]) - (content_s + 3 * 1.2 + 1.5)) < 0.2
+        assert (
+            stream["codec_name"] == "h264"
+            and stream["width"] == 800
+            and stream["height"] == 500
+        )
 
         # 6. Caption stamp (no verdicts) outputs valid GIF
         cap_gif = tmp / "caption.gif"
-        r_cap = run_cli(["stamp", "--in", str(raw_mp4), "--marks", str(marks), "--out", str(cap_gif)])
-        assert r_cap.returncode == 0, f"Caption GIF failed: {r_cap.stderr}\n{r_cap.stdout}"
+        r_cap = run_cli(
+            [
+                "stamp",
+                "--in",
+                str(raw_mp4),
+                "--marks",
+                str(marks),
+                "--out",
+                str(cap_gif),
+            ]
+        )
+        assert r_cap.returncode == 0, (
+            f"Caption GIF failed: {r_cap.stderr}\n{r_cap.stdout}"
+        )
         assert cap_gif.exists() and cap_gif.read_bytes()[:6] in (b"GIF87a", b"GIF89a")
 
-    print("test_record_app: all 6 cases passed")
+        # An actual request and the subsequent DOM observation belong to one claim.
+        from functools import partial
+        from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+        from threading import Thread
+
+        (tmp / "item.txt").write_text("Ship it")
+        html.write_text(
+            """<button onclick="fetch('/item.txt?private=secret').then(r=>r.text()).then(t=>document.querySelector('output').textContent=t)">Read</button><output></output>"""
+        )
+        handler = partial(SimpleHTTPRequestHandler, directory=td)
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            grouped = {
+                "url": f"http://127.0.0.1:{server.server_port}/fixture.html",
+                "viewport": [376, 440],
+                "stages": [
+                    {
+                        "name": "Read",
+                        "expectation": "Is the title visible?",
+                        "steps": [
+                            {"action": "click", "selector": "button", "travel_ms": 400},
+                            {"action": "wait", "ms": 150, "observe": "output"},
+                        ],
+                    }
+                ],
+            }
+            try:
+                recorded = run_cli(
+                    [
+                        "record",
+                        "--plan",
+                        "-",
+                        "--out",
+                        str(raw_mp4),
+                        "--marks",
+                        str(marks),
+                    ],
+                    grouped,
+                )
+            finally:
+                server.shutdown()
+                worker.join()
+        assert recorded.returncode == 0, recorded.stderr
+        data = json.loads(recorded.stdout)
+        (stage,) = data["stages"]
+        assert (
+            len(stage["actions"]) == 2 and stage["actions"][-1]["detail"] == "Ship it"
+        )
+        (request,) = [e for e in data["network"] if e["path"] == "/item.txt"]
+        assert request["id"] in stage["request_ids"] and request["status"] == 200
+        assert (
+            request["start_s"] <= request["response_s"]
+            and "secret" not in recorded.stdout
+        )
+        edits = tmp / "edits.json"
+        args = [
+            "stamp",
+            "--in",
+            str(raw_mp4),
+            "--marks",
+            str(marks),
+            "--out",
+            str(pass_out),
+            "--edits",
+            str(edits),
+            "--verdicts",
+            "-",
+        ]
+        verdict = {
+            "stage": 1,
+            "verdict": "INCONCLUSIVE",
+            "observation": "The title loaded but persistence is unknown",
+        }
+        payload = {"marks_sha256": data["marks_sha256"], "verdicts": [verdict]}
+        edits.write_text(
+            '[{"stage":1,"trim_start":0.1,"hold":0.3,"focus":[0,0,0.5,0.3],"zoom":1.3,"pan_from":[0.5,0.5],"highlight":true,"dim":0.25}]'
+        )
+        assert run_cli(args, {**payload, "marks_sha256": "other"}).returncode == 2
+        assert (
+            run_cli(args, {**payload, "verdicts": [verdict, verdict]}).returncode == 2
+        )
+        assert (
+            run_cli(
+                args, {**payload, "verdicts": [dict(verdict, observation="")]}
+            ).returncode
+            == 2
+        )
+        result = run_cli(args, payload)
+        assert result.returncode == 1, (result.stdout, result.stderr)
+        info = json.loads(result.stdout)
+        assert info["inconclusive"] == 1 and info["failed"] == info["passed"] == 0
+        edits.write_text('[{"stage":1,"trim_end":100}]')
+        assert run_cli(args, payload).returncode == 2
+
+    print("test_record_app: legacy and grouped cases passed")
 
 
 if __name__ == "__main__":

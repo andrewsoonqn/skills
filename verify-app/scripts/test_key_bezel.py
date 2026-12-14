@@ -1,5 +1,7 @@
 import unittest
+
 from PIL import Image
+
 from key_bezel import Bezel, label
 
 
@@ -29,26 +31,20 @@ class DisplayTests(unittest.TestCase):
 
     def test_recorder_tracks_successful_inputs_on_frame_clock(self):
         from unittest.mock import Mock
-        from demo_components import Recorder
 
-        keyboard = Mock()
-        rec = Recorder()
-        base = Image.new("RGB", (320, 180), "white")
-        rec.add(base, 700)
-        rec.press(keyboard, "h")
-        rec.add(base, 120)
-        rec.insert_text(keyboard, "ello")
-        self.assertEqual(rec.keys.rows, [("hello", 820)])
+        from record_app import send_key
+
+        keyboard, recorder = Mock(), Mock()
+        recorder.elapsed.side_effect = [0.7, 0.82, 0.93]
+        events = []
+        send_key(keyboard, "h", recorder, events)
+        send_key(keyboard, " ", recorder, events, typed=True)
         keyboard.press.assert_called_once_with("h")
-        keyboard.insert_text.assert_called_once_with("ello")
-        rec.hold(base, 2500)
-        self.assertEqual(sum(rec.durations), 3320)
-        self.assertEqual(rec.frames[-1], base)
-        self.assertNotEqual(rec.frames[1], base)
+        keyboard.type.assert_called_once_with(" ")
         keyboard.press.side_effect = ValueError
         with self.assertRaises(ValueError):
-            rec.press(keyboard, "invalid")
-        self.assertEqual(rec.keys.rows, [])
+            send_key(keyboard, "invalid", recorder, events)
+        self.assertEqual(events, [(0.7, "h", True), (0.82, "␣", True)])
 
     def test_multiline_insert_keeps_trailing_return(self):
         from unittest.mock import Mock

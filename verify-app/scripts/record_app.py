@@ -5,10 +5,12 @@ Subcommands:
   record_app.py record --plan plan.json --out /tmp/raw.mp4 [--marks /tmp/raw.marks.json] [--mode annotated|raw]
   record_app.py stamp  --in /tmp/raw.mp4 --marks /tmp/raw.marks.json --out /tmp/verified.mp4 [--verdicts verdicts.json]
 """
+
 from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import shutil
@@ -17,15 +19,21 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from ghost_path import path as ghost_path
-from key_bezel import Bezel, label as key_label
+from contextlib import suppress
+
 from PIL import Image, ImageDraw, ImageFont
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
+
+from ghost_path import path as ghost_path
+from key_bezel import Bezel
+from key_bezel import label as key_label
 
 # DOM overlay owns only in-page pointer, click rings, and screenshot highlight.
 # Top pills are never baked during recording; they are composited once in `stamp`.
@@ -158,15 +166,16 @@ class ScreencastRecorder:
         out = self.frame_dir / f"frame_{idx:06d}.jpg"
         out.write_bytes(base64.b64decode(params["data"]))
         self.frames.append((out, now - self.t0))
-        try:
+        with suppress(PlaywrightError):
             self.cdp.send("Page.screencastFrameAck", {"sessionId": sid})
-        except Exception:
-            pass
 
     def start(self) -> None:
         self._active = True
         self.t0 = time.monotonic()
-        self.cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "everyNthFrame": 1})
+        self.cdp.send(
+            "Page.startScreencast",
+            {"format": "jpeg", "quality": 92, "everyNthFrame": 1},
+        )
 
     def elapsed(self) -> float:
         return 0.0 if self.t0 is None else max(0.0, time.monotonic() - self.t0)
@@ -175,18 +184,21 @@ class ScreencastRecorder:
         if not self._active:
             return
         self._active = False
-        try:
+        with suppress(PlaywrightError):
             self.cdp.send("Page.stopScreencast")
-        except Exception:
-            pass
 
 
 def launch_chromium(p):
     try:
         return p.chromium.launch(headless=True)
-    except Exception:
+    except PlaywrightError:
         cache_dir = Path.home() / "Library" / "Caches" / "ms-playwright"
-        shells = sorted(cache_dir.glob("chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell"), reverse=True)
+        shells = sorted(
+            cache_dir.glob(
+                "chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell"
+            ),
+            reverse=True,
+        )
         for exe in shells:
             if exe.is_file():
                 return p.chromium.launch(headless=True, executable_path=str(exe))
@@ -221,11 +233,27 @@ def move_pointer(
     for (x, y), ms in zip(pts[1:], durs):
         page.mouse.move(x, y)
         page.evaluate("([x, y]) => window.__verifyAppOverlay?.moveCursor(x, y)", [x, y])
-        time.sleep(ms / 1000.0)
+        page.wait_for_timeout(ms)
     return target
 
 
-def composite_key_bezels(frames: list[tuple[Path, float]], key_events: list[tuple[float, str, bool]], frame_dir: Path) -> list[tuple[Path, float]]:
+def send_key(keyboard, key, recorder, events, *, typed=False):
+    at = recorder.elapsed() if recorder else None
+    if typed:
+        keyboard.type(key)
+        display = {"\n": "↩", " ": "␣"}.get(key, key)
+    else:
+        keyboard.press(key)
+        display = key_label(key)
+    if at is not None:
+        events.append((at, display, typed or len(key) == 1))
+
+
+def composite_key_bezels(
+    frames: list[tuple[Path, float]],
+    key_events: list[tuple[float, str, bool]],
+    frame_dir: Path,
+) -> list[tuple[Path, float]]:
     """Overlay authentic KeyCastr bottom-right bezels onto captured frames."""
     if not key_events:
         return frames
@@ -251,20 +279,25 @@ def composite_key_bezels(frames: list[tuple[Path, float]], key_events: list[tupl
     return out_frames
 
 
-def encode_frames(frames: list[tuple[Path, float]], out_path: Path, frame_dir: Path, final_hold_s: float = 0.5) -> None:
+def encode_frames(
+    frames: list[tuple[Path, float]],
+    out_path: Path,
+    frame_dir: Path,
+    final_hold_s: float = 0.5,
+) -> None:
     if not frames:
         raise RuntimeError("No frames captured during screencast")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     concat_file = frame_dir / "frames.txt"
     lines: list[str] = []
+    # The concat demuxer reads stills at 25 Hz. Quantize absolute boundaries
+    # once so per-image duration rounding cannot accumulate across a take.
+    count = 0
     for i, (fpath, ts) in enumerate(frames):
-        if i + 1 < len(frames):
-            dur = max(0.02, min(2.0, frames[i + 1][1] - ts))
-        else:
-            dur = final_hold_s
-        lines.append(f"file '{fpath.as_posix()}'")
-        lines.append(f"duration {dur:.4f}")
-    lines.append(f"file '{frames[-1][0].as_posix()}'")
+        end = frames[i + 1][1] if i + 1 < len(frames) else ts + final_hold_s
+        boundary = round(end * 25)
+        lines.extend([f"file '{fpath.as_posix()}'"] * (boundary - count))
+        count = boundary
     concat_file.write_text("\n".join(lines) + "\n")
 
     ext = out_path.suffix.lower()
@@ -272,8 +305,16 @@ def encode_frames(frames: list[tuple[Path, float]], out_path: Path, frame_dir: P
         palette = frame_dir / "palette.png"
         subprocess.run(
             [
-                "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file),
-                "-vf", "fps=20,scale=iw:-1:flags=lanczos,palettegen=stats_mode=diff",
+                "ffmpeg",
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(concat_file),
+                "-vf",
+                "fps=20,scale=iw:-1:flags=lanczos,palettegen=stats_mode=diff",
                 str(palette),
             ],
             check=True,
@@ -282,8 +323,18 @@ def encode_frames(frames: list[tuple[Path, float]], out_path: Path, frame_dir: P
         )
         subprocess.run(
             [
-                "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file), "-i", str(palette),
-                "-lavfi", "fps=20,scale=iw:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=3",
+                "ffmpeg",
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(concat_file),
+                "-i",
+                str(palette),
+                "-lavfi",
+                "fps=20,scale=iw:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=3",
                 str(out_path),
             ],
             check=True,
@@ -293,10 +344,26 @@ def encode_frames(frames: list[tuple[Path, float]], out_path: Path, frame_dir: P
     else:
         subprocess.run(
             [
-                "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file),
-                "-vsync", "vfr", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19",
-                "-preset", "veryfast", "-movflags", "+faststart",
-                "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                "ffmpeg",
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(concat_file),
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-crf",
+                "19",
+                "-preset",
+                "veryfast",
+                "-movflags",
+                "+faststart",
+                "-vf",
+                "fps=25,scale=trunc(iw/2)*2:trunc(ih/2)*2",
                 str(out_path),
             ],
             check=True,
@@ -305,7 +372,32 @@ def encode_frames(frames: list[tuple[Path, float]], out_path: Path, frame_dir: P
         )
 
 
-def run_record(plan: dict, out_path: Path | None, marks_path: Path | None, mode: str) -> dict:
+def fingerprint(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def stage_steps(plan):
+    if "stages" not in plan:
+        return [(i, {}, step) for i, step in enumerate(plan.get("steps", []), 1)]
+    if "steps" in plan or not plan["stages"]:
+        raise ValueError("Supply either steps or nonempty stages")
+    steps = []
+    for i, stage in enumerate(plan["stages"], 1):
+        if not stage.get("steps") or not stage.get("name"):
+            raise ValueError("Each stage needs a name and steps")
+        steps.extend((i, stage, step) for step in stage["steps"])
+    return steps
+
+
+def run_record(
+    plan: dict, out_path: Path | None, marks_path: Path | None, mode: str
+) -> dict:
+    steps = stage_steps(plan)
+    if mode == "annotated" and out_path is None:
+        raise ValueError("Annotated recording requires --out")
+    if out_path and marks_path == out_path:
+        raise ValueError("Video and marks require separate paths")
     annotated = mode == "annotated"
     viewport_list = plan.get("viewport", [1280, 800])
     vw, vh = int(viewport_list[0]), int(viewport_list[1])
@@ -329,129 +421,260 @@ def run_record(plan: dict, out_path: Path | None, marks_path: Path | None, mode:
                 context.add_init_script(OVERLAY_INIT_SCRIPT)
             page = context.new_page()
 
-            page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-            page.on("pageerror", lambda err: page_errors.append(str(err)))
             page.on(
-                "response",
-                lambda resp: failed_requests.append(f"{resp.status} {resp.url}") if resp.status >= 400 else None,
+                "console",
+                lambda msg: (
+                    console_errors.append(msg.text) if msg.type == "error" else None
+                ),
             )
+            page.on("pageerror", lambda err: page_errors.append(str(err)))
+            requests = {}
+            network = []
+            current_stage = None
+            origin = time.monotonic()
+
+            def elapsed():
+                return round(
+                    recorder.elapsed() if recorder else time.monotonic() - origin, 3
+                )
+
+            def on_request(req):
+                if urlsplit(req.url).scheme not in ("http", "https"):
+                    return
+                event = {
+                    "id": len(network) + 1,
+                    "stage": current_stage,
+                    "start_s": elapsed(),
+                    "method": req.method,
+                    "path": urlsplit(req.url).path,
+                }
+                requests[req] = event
+                network.append(event)
+
+            def on_response(resp):
+                if resp.request in requests:
+                    requests[resp.request].update(
+                        status=resp.status, response_s=elapsed()
+                    )
+                if resp.status >= 400:
+                    failed_requests.append(f"{resp.status} {urlsplit(resp.url).path}")
+
+            def on_failure(req):
+                if req in requests:
+                    requests[req].update(error=req.failure, failure_s=elapsed())
+                    failed_requests.append(f"{req.failure} {urlsplit(req.url).path}")
+
+            page.on("request", on_request)
+            page.on("response", on_response)
+            page.on("requestfailed", on_failure)
 
             page.goto(plan["url"], wait_until=plan.get("wait_until", "networkidle"))
             if annotated and out_path is not None:
                 recorder = ScreencastRecorder(page, tmp_dir)
                 recorder.start()
+                # Navigation events precede frame zero. Preserve negative offsets.
+                offset = recorder.t0 - origin
+                for event in network:
+                    for key in ("start_s", "response_s", "failure_s"):
+                        if key in event:
+                            event[key] = round(event[key] - offset, 3)
             cursor_pos = (float(vw) * 0.12, float(vh) * 0.82)
             if annotated:
-                page.evaluate("([x, y]) => window.__verifyAppOverlay?.moveCursor(x, y)", list(cursor_pos))
-                time.sleep(0.35)
+                page.evaluate(
+                    "([x, y]) => window.__verifyAppOverlay?.moveCursor(x, y)",
+                    list(cursor_pos),
+                )
+                page.wait_for_timeout(350)
 
-            for idx, step in enumerate(plan.get("steps", []), start=1):
+            for idx, group, step in steps:
+                current_stage = idx
                 action = step["action"]
-                name = step.get("stage") or step.get("caption") or f"Step {idx}: {action}"
+                name = (
+                    step.get("stage") or step.get("caption") or f"Step {idx}: {action}"
+                )
                 caption = step.get("caption")
-                start_s = recorder.elapsed() if recorder else 0.0
+                start_s = elapsed()
                 ok = True
                 detail = ""
                 try:
                     if action == "wait":
-                        time.sleep(step.get("ms", 800) / 1000.0)
+                        page.wait_for_timeout(step.get("ms", 800))
                     elif action == "move":
                         target = resolve_target(page, step)
-                        cursor_pos = move_pointer(page, cursor_pos, target, (vw, vh), annotated, step.get("travel_ms"))
+                        cursor_pos = move_pointer(
+                            page,
+                            cursor_pos,
+                            target,
+                            (vw, vh),
+                            annotated,
+                            step.get("travel_ms"),
+                        )
                         if annotated:
-                            time.sleep(step.get("hover_ms", 450) / 1000.0)
+                            page.wait_for_timeout(step.get("hover_ms", 450))
                     elif action == "click":
                         target = resolve_target(page, step)
-                        cursor_pos = move_pointer(page, cursor_pos, target, (vw, vh), annotated, step.get("travel_ms"))
+                        cursor_pos = move_pointer(
+                            page,
+                            cursor_pos,
+                            target,
+                            (vw, vh),
+                            annotated,
+                            step.get("travel_ms"),
+                        )
                         if annotated:
-                            time.sleep(step.get("hover_ms", 320) / 1000.0)
-                            page.evaluate("([x, y]) => window.__verifyAppOverlay?.clickRing(x, y)", list(target))
+                            page.wait_for_timeout(step.get("hover_ms", 320))
+                            page.evaluate(
+                                "([x, y]) => window.__verifyAppOverlay?.clickRing(x, y)",
+                                list(target),
+                            )
                         page.mouse.click(target[0], target[1])
                         if annotated:
-                            time.sleep(step.get("hold_ms", 800) / 1000.0)
+                            page.wait_for_timeout(step.get("hold_ms", 800))
                     elif action == "type":
                         if "selector" in step or "xy" in step:
                             target = resolve_target(page, step)
-                            cursor_pos = move_pointer(page, cursor_pos, target, (vw, vh), annotated, step.get("travel_ms"))
+                            cursor_pos = move_pointer(
+                                page,
+                                cursor_pos,
+                                target,
+                                (vw, vh),
+                                annotated,
+                                step.get("travel_ms"),
+                            )
                             if annotated:
-                                time.sleep(step.get("hover_ms", 250) / 1000.0)
-                                page.evaluate("([x, y]) => window.__verifyAppOverlay?.clickRing(x, y)", list(target))
+                                page.wait_for_timeout(step.get("hover_ms", 250))
+                                page.evaluate(
+                                    "([x, y]) => window.__verifyAppOverlay?.clickRing(x, y)",
+                                    list(target),
+                                )
                             page.mouse.click(target[0], target[1])
                         text = step["text"]
                         delay_ms = step.get("delay_ms", 55 if annotated else 0)
                         for ch in text:
-                            if recorder and step.get("key_badge", True):
-                                display = "↩" if ch == "\n" else ("␣" if ch == " " else ch)
-                                key_events.append((recorder.elapsed(), display, True))
-                            page.keyboard.type(ch)
+                            send_key(
+                                page.keyboard,
+                                ch,
+                                recorder if step.get("key_badge", True) else None,
+                                key_events,
+                                typed=True,
+                            )
                             if delay_ms:
-                                time.sleep(delay_ms / 1000.0)
+                                page.wait_for_timeout(delay_ms)
                         if annotated:
-                            time.sleep(step.get("hold_ms", 700) / 1000.0)
+                            page.wait_for_timeout(step.get("hold_ms", 700))
                     elif action == "press":
                         key = step["key"]
-                        if recorder and step.get("key_badge", True):
-                            key_events.append((recorder.elapsed(), key_label(key), len(key) == 1))
-                        page.keyboard.press(key)
+                        send_key(
+                            page.keyboard,
+                            key,
+                            recorder if step.get("key_badge", True) else None,
+                            key_events,
+                            typed=False,
+                        )
                         if annotated:
-                            time.sleep(step.get("hold_ms", 700) / 1000.0)
+                            page.wait_for_timeout(step.get("hold_ms", 700))
                     elif action == "scroll":
                         delta_y = float(step.get("delta_y", 360))
                         steps_n = max(1, int(step.get("steps", 10 if annotated else 1)))
                         for _ in range(steps_n):
                             page.mouse.wheel(0, delta_y / steps_n)
                             if annotated:
-                                time.sleep(0.03)
+                                page.wait_for_timeout(30)
                         if annotated:
-                            time.sleep(step.get("hold_ms", 650) / 1000.0)
+                            page.wait_for_timeout(step.get("hold_ms", 650))
                     elif action == "screenshot":
                         shot_out = Path(step["out"])
                         shot_out.parent.mkdir(parents=True, exist_ok=True)
-                        page.screenshot(path=str(shot_out), full_page=bool(step.get("full_page", False)))
+                        page.screenshot(
+                            path=str(shot_out),
+                            full_page=bool(step.get("full_page", False)),
+                        )
                         if annotated and "highlight" in step:
                             box = page.locator(step["highlight"]).first.bounding_box()
                             if box:
-                                page.evaluate("(r) => window.__verifyAppOverlay?.highlightRect(r)", box)
-                                ann_out = shot_out.with_name(shot_out.stem + ".annotated" + shot_out.suffix)
-                                page.screenshot(path=str(ann_out), full_page=bool(step.get("full_page", False)))
-                                page.evaluate("() => window.__verifyAppOverlay?.highlightRect(null)")
+                                page.evaluate(
+                                    "(r) => window.__verifyAppOverlay?.highlightRect(r)",
+                                    box,
+                                )
+                                ann_out = shot_out.with_name(
+                                    shot_out.stem + ".annotated" + shot_out.suffix
+                                )
+                                page.screenshot(
+                                    path=str(ann_out),
+                                    full_page=bool(step.get("full_page", False)),
+                                )
+                                page.evaluate(
+                                    "() => window.__verifyAppOverlay?.highlightRect(null)"
+                                )
                     else:
                         raise ValueError(f"Unknown action: {action}")
-                except Exception as exc:
+                    if step.get("observe"):
+                        detail = page.locator(step["observe"]).inner_text(timeout=3000)
+                except (
+                    PlaywrightError,
+                    OSError,
+                    ValueError,
+                    TypeError,
+                    KeyError,
+                ) as exc:
                     ok = False
                     all_ok = False
                     detail = str(exc)
 
-                end_s = recorder.elapsed() if recorder else 0.0
-                stage_marks.append(
+                if len(stage_marks) < idx:
+                    stage_marks.append(
+                        {
+                            "stage": idx,
+                            "name": group.get("name", name),
+                            "caption": group.get("caption", caption),
+                            "expectation": group.get(
+                                "expectation", step.get("expectation")
+                            ),
+                            "start_s": start_s,
+                            "ok": True,
+                            "actions": [],
+                        }
+                    )
+                stage = stage_marks[-1]
+                stage["end_s"] = elapsed()
+                stage["ok"] &= ok
+                stage["actions"].append(
                     {
-                        "stage": idx,
-                        "name": name,
-                        "caption": caption,
                         "action": action,
-                        "start_s": round(start_s, 3),
-                        "end_s": round(end_s, 3),
+                        "start_s": start_s,
+                        "end_s": stage["end_s"],
                         "ok": ok,
                         "detail": detail,
                     }
                 )
+                if not group:
+                    stage.update(action=action, detail=detail)
                 if not ok and step.get("stop_on_fail", True):
                     break
 
             duration_s = 0.0
             if annotated and out_path is not None and recorder is not None:
-                time.sleep(0.45)
+                page.wait_for_timeout(450)
                 duration_s = round(recorder.elapsed(), 3)
                 recorder.stop()
+                if stage_marks:
+                    stage_marks[-1]["end_s"] = duration_s
             context.close()
             browser.close()
 
         if annotated and out_path is not None and recorder is not None:
+            if recorder.frames:
+                recorder.frames[0] = (recorder.frames[0][0], 0.0)
+                recorder.frames.append((recorder.frames[-1][0], duration_s))
             frames = composite_key_bezels(recorder.frames, key_events, tmp_dir)
             encode_frames(frames, out_path, tmp_dir)
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
+    for stage in stage_marks:
+        stage["request_ids"] = [
+            e["id"] for e in network if e["stage"] == stage["stage"]
+        ]
     result = {
         "ok": all_ok and not page_errors,
         "mode": mode,
@@ -460,6 +683,8 @@ def run_record(plan: dict, out_path: Path | None, marks_path: Path | None, mode:
         "out": str(out_path) if out_path else None,
         "duration_s": duration_s if annotated and out_path else 0.0,
         "stages": stage_marks,
+        "network": network,
+        "video_sha256": fingerprint(out_path) if annotated else None,
         "console_errors": console_errors,
         "page_errors": page_errors,
         "failed_requests": failed_requests,
@@ -470,6 +695,7 @@ def run_record(plan: dict, out_path: Path | None, marks_path: Path | None, mode:
         marks_path.parent.mkdir(parents=True, exist_ok=True)
         marks_path.write_text(json.dumps(result, indent=2) + "\n")
         result["marks"] = str(marks_path)
+        result["marks_sha256"] = fingerprint(marks_path)
     return result
 
 
@@ -493,8 +719,22 @@ def draw_top_pill(img: Image.Image, text: str, status: str | None) -> Image.Imag
     d = ImageDraw.Draw(overlay)
     font = _load_pill_font(15)
     prefix = "PASS  " if status == "pass" else ("FAIL  " if status == "fail" else "")
-    full_text = prefix + text
-    bbox = d.textbbox((0, 0), full_text, font=font)
+    if status == "inconclusive":
+        prefix = "INCONCLUSIVE  "
+    full_text = " ".join((prefix + text).split())
+    limit = img.width - 68
+    if d.textlength(full_text, font=font) > limit:
+        lines = [""]
+        for word in full_text.split():
+            candidate = (lines[-1] + " " + word).strip()
+            if d.textlength(candidate, font=font) <= limit:
+                lines[-1] = candidate
+            else:
+                lines.append(word)
+        full_text = "\n".join(lines)
+    bbox = d.multiline_textbbox((0, 0), full_text, font=font)
+    if bbox[2] > limit or bbox[3] > img.height - 40:
+        raise ValueError("Shorten the chip text to fit this viewport")
     tw = bbox[2] - bbox[0]
     th = bbox[3] - bbox[1]
 
@@ -510,36 +750,148 @@ def draw_top_pill(img: Image.Image, text: str, status: str | None) -> Image.Imag
 
     d.rounded_rectangle(
         (x0, y0, x1, y1),
-        radius=ph // 2,
+        radius=min(18, ph // 2),
         fill=(15, 23, 42, 224),
         outline=(148, 163, 184, 110),
         width=1,
     )
     tx = x0 + pad_x
     if status is not None:
-        dot_color = (34, 197, 94, 255) if status == "pass" else ((239, 68, 68, 255) if status == "fail" else (56, 189, 248, 255))
+        dot_color = (
+            (34, 197, 94, 255)
+            if status == "pass"
+            else ((239, 68, 68, 255) if status == "fail" else (56, 189, 248, 255))
+        )
+        if status == "inconclusive":
+            dot_color = (245, 158, 11, 255)
         cy = (y0 + y1) // 2
         d.ellipse((tx, cy - 5, tx + 10, cy + 5), fill=dot_color)
         tx += dot_space
 
-    d.text((tx, (y0 + y1) // 2), full_text, font=font, anchor="lm", fill=(248, 250, 252, 255))
+    d.multiline_text(
+        (tx, (y0 + y1 - th) // 2 - bbox[1]),
+        full_text,
+        font=font,
+        fill=(248, 250, 252, 255),
+    )
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 
-def run_stamp(in_path: Path, marks_path: Path, out_path: Path, verdicts_raw: dict | list | None, ignore_runtime_errors: bool = False) -> dict:
+def camera(img, shot, progress):
+    if "focus" not in shot:
+        return img
+    x, y, w, h = shot["focus"]
+    if not (0 <= x < x + w <= 1 and 0 <= y < y + h <= 1):
+        raise ValueError("focus must be a normalized rectangle")
+    a = min(1, 5 * progress, 5 * (1 - progress))
+    a = a * a * (3 - 2 * a)
+    W, H = img.size
+    if shot.get("highlight") or shot.get("dim"):
+        overlay = Image.new(
+            "RGBA", img.size, (0, 0, 0, int(255 * a * shot.get("dim", 0)))
+        )
+        ImageDraw.Draw(overlay).rounded_rectangle(
+            (x * W, y * H, (x + w) * W, (y + h) * H),
+            radius=9,
+            fill=(0, 0, 0, 0),
+            outline=(14, 165, 233, int(255 * a)) if shot.get("highlight") else None,
+            width=3,
+        )
+        img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    zoom = shot.get("zoom", 1)
+    if zoom > 1 and a:
+        scale = 1 / (1 + (zoom - 1) * a)
+        cx, cy = shot.get("pan_from", [x + w / 2, y + h / 2])
+        cx += (x + w / 2 - cx) * progress
+        cy += (y + h / 2 - cy) * progress
+        left = max(0, min(1 - scale, cx - scale / 2))
+        top = max(0, min(1 - scale, cy - scale / 2))
+        img = img.resize(
+            img.size,
+            Image.Resampling.BICUBIC,
+            box=(
+                left * W,
+                top * H,
+                min(W, (left + scale) * W),
+                min(H, (top + scale) * H),
+            ),
+        )
+    return img
+
+
+def shots_for(stages, edits, verify):
+    lookup = {s["stage"]: s for s in stages}
+    if not lookup or len(lookup) != len(stages):
+        raise ValueError("Expected unique, nonempty stages")
+    shots = edits if edits is not None else [{"stage": i} for i in lookup]
+    if (
+        not isinstance(shots, list)
+        or not shots
+        or any(not isinstance(s, dict) or s.get("stage") not in lookup for s in shots)
+    ):
+        raise ValueError("Expected a list of shots with known stage numbers")
+    if verify and sorted(s["stage"] for s in shots) != sorted(lookup):
+        raise ValueError("Include each judged stage once")
+    for shot in shots:
+        stage = lookup[shot["stage"]]
+        start = stage["start_s"] + shot.get("trim_start", 0)
+        end = stage["end_s"] - shot.get("trim_end", 0)
+        if not stage["start_s"] <= start <= end <= stage["end_s"]:
+            raise ValueError("Invalid trim")
+        if (
+            not 0 <= shot.get("dim", 0) <= 1
+            or not 1 <= shot.get("zoom", 1) <= 10
+            or not 0 <= shot.get("hold", 0) <= 60
+        ):
+            raise ValueError("Invalid dim, zoom or hold")
+        if (
+            any(k in shot for k in ("zoom", "dim", "highlight", "pan_from"))
+            and "focus" not in shot
+        ):
+            raise ValueError("Camera effects require focus")
+        yield stage, shot, start, end
+
+
+def run_stamp(
+    in_path: Path,
+    marks_path: Path,
+    out_path: Path,
+    verdicts_raw: dict | list | None,
+    ignore_runtime_errors: bool = False,
+    edits=None,
+) -> dict:
     marks = json.loads(marks_path.read_text())
+    if out_path in (in_path, marks_path):
+        raise ValueError("Keep the source footage and marks intact")
+    if marks.get("video_sha256") and fingerprint(in_path) != marks["video_sha256"]:
+        raise ValueError("Source does not match recording marks")
     stages = marks.get("stages", [])
     verdict_map: dict[int, dict] = {}
     verify_mode = verdicts_raw is not None
 
+    shots = list(shots_for(stages, edits, verify_mode))
     if verify_mode:
-        vlist = verdicts_raw["verdicts"] if isinstance(verdicts_raw, dict) else verdicts_raw
+        grouped = any("actions" in stage and "action" not in stage for stage in stages)
+        if grouped and (
+            not isinstance(verdicts_raw, dict)
+            or verdicts_raw.get("marks_sha256") != fingerprint(marks_path)
+        ):
+            raise ValueError("Grouped verdicts require the matching marks_sha256")
+        vlist = (
+            verdicts_raw["verdicts"] if isinstance(verdicts_raw, dict) else verdicts_raw
+        )
         for item in vlist:
             st = int(item["stage"])
             v = str(item["verdict"]).upper()
-            if v not in ("PASS", "FAIL"):
-                raise ValueError(f"Invalid verdict {v!r} for stage {st}; must be PASS or FAIL")
-            verdict_map[st] = {"verdict": v, "reason": item.get("reason", "")}
+            if st in verdict_map or st not in {s["stage"] for s in stages}:
+                raise ValueError("Duplicate or unknown verdict stage")
+            if v not in ("PASS", "FAIL", "INCONCLUSIVE"):
+                raise ValueError(
+                    f"Invalid verdict {v!r} for stage {st}; expected PASS, FAIL or INCONCLUSIVE"
+                )
+            if grouped and not str(item.get("observation") or "").strip():
+                raise ValueError("Each grouped verdict requires an observation")
+            verdict_map[st] = {**item, "verdict": v}
         missing = [s["stage"] for s in stages if s["stage"] not in verdict_map]
         if missing:
             raise ValueError(f"Missing verdicts for stages: {missing}")
@@ -550,7 +902,15 @@ def run_stamp(in_path: Path, marks_path: Path, out_path: Path, verdicts_raw: dic
         dec_dir = tmp_dir / "dec"
         dec_dir.mkdir()
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(in_path), "-vf", f"fps={fps}", str(dec_dir / "f_%06d.png")],
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(in_path),
+                "-vf",
+                f"fps={fps}",
+                str(dec_dir / "f_%06d.png"),
+            ],
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -563,84 +923,126 @@ def run_stamp(in_path: Path, marks_path: Path, out_path: Path, verdicts_raw: dic
         stamped_dir.mkdir()
         out_frames: list[tuple[Path, float]] = []
 
-        for idx, png in enumerate(raw_pngs):
-            t_s = idx / fps
-            img = Image.open(png).convert("RGB")
-            active = None
-            for st in stages:
-                if st["start_s"] <= t_s <= st["end_s"] + 0.05:
-                    active = st
-                    break
-            if active is None and stages and t_s > stages[-1]["end_s"]:
-                active = stages[-1]
+        clock = 0.0
+        for stage, shot, start, end in shots:
+            first = round(start * fps)
+            last = max(first, round(end * fps) - 1)
+            if first >= len(raw_pngs) or last > len(raw_pngs) + 1:
+                raise ValueError("Stage outside source footage")
+            last = min(len(raw_pngs) - 1, last)
+            verdict = verdict_map.get(stage["stage"])
+            caption = (
+                (stage.get("expectation") or stage["name"])
+                if verdict
+                else shot.get("caption", stage.get("caption"))
+            )
+            for idx in range(first, last + 1):
+                base = Image.open(raw_pngs[idx]).convert("RGB")
+                img = camera(base, shot, (idx - first) / max(1, last - first))
+                if caption:
+                    img = draw_top_pill(img, caption, "running" if verdict else None)
+                sp = stamped_dir / f"s_{len(out_frames):06d}.jpg"
+                img.save(sp, quality=92)
+                out_frames.append((sp, clock))
+                clock += 1 / fps
+            if verdict:
+                status = verdict["verdict"].lower()
+                label = (
+                    verdict.get("observation") or verdict.get("reason") or stage["name"]
+                )
+                sp = stamped_dir / f"s_{len(out_frames):06d}.jpg"
+                draw_top_pill(base, label, status).save(sp, quality=92)
+                out_frames.append((sp, clock))
+                clock += 1.2
+            clock += shot.get("hold", 0)
 
-            if verify_mode and active is not None:
-                st_num = active["stage"]
-                dur = max(0.2, active["end_s"] - active["start_s"])
-                flip_t = active["end_s"] - min(0.65, dur * 0.35)
-                if t_s >= flip_t:
-                    v = verdict_map[st_num]["verdict"].lower()
-                    img = draw_top_pill(img, active["name"], v)
-                else:
-                    img = draw_top_pill(img, active["name"], "running")
-            elif not verify_mode and active is not None and active.get("caption"):
-                img = draw_top_pill(img, active["caption"], None)
-
-            sp = stamped_dir / f"s_{idx:06d}.jpg"
-            img.save(sp, quality=92)
-            out_frames.append((sp, t_s))
-
-        # Append deterministic summary hold in verify mode
-        runtime_errs = len(marks.get("console_errors", [])) + len(marks.get("page_errors", [])) + len(marks.get("failed_requests", []))
-        passed_n = sum(1 for v in verdict_map.values() if v["verdict"] == "PASS")
-        failed_n = len(verdict_map) - passed_n
+        runtime_errs = sum(
+            len(marks.get(k, []))
+            for k in ("console_errors", "page_errors", "failed_requests")
+        )
+        passed_n = sum(v["verdict"] == "PASS" for v in verdict_map.values())
+        failed_n = sum(v["verdict"] == "FAIL" for v in verdict_map.values())
+        uncertain = len(verdict_map) - passed_n - failed_n
+        incomplete = any(s.get("ok") is False for s in stages)
+        ok = not (
+            failed_n
+            or uncertain
+            or incomplete
+            or (runtime_errs and not ignore_runtime_errors)
+        )
         if verify_mode:
-            last_img = Image.open(raw_pngs[-1]).convert("RGB")
-            if failed_n == 0 and (runtime_errs == 0 or ignore_runtime_errors):
-                summary_text = f"{passed_n}/{len(verdict_map)} passed"
-                summary_status = "pass"
-            elif failed_n == 0:
-                summary_text = f"{passed_n}/{len(verdict_map)} passed ({runtime_errs} runtime errors)"
-                summary_status = "fail"
-            else:
-                summary_text = f"{passed_n}/{len(verdict_map)} passed, {failed_n} failed"
-                summary_status = "fail"
-            summary_img = draw_top_pill(last_img, summary_text, summary_status)
+            summary_text = f"{passed_n}/{len(verdict_map)} passed"
+            if failed_n:
+                summary_text += f", {failed_n} failed"
+            if uncertain:
+                summary_text += f", {uncertain} inconclusive"
+            if incomplete:
+                summary_text += ", action failed"
+            if runtime_errs:
+                summary_text += f", {runtime_errs} runtime errors"
+            summary_status = (
+                "pass"
+                if ok
+                else ("inconclusive" if uncertain and not failed_n else "fail")
+            )
+            summary_img = draw_top_pill(base, summary_text, summary_status)
             sum_p = stamped_dir / "summary.jpg"
             summary_img.save(sum_p, quality=92)
-            out_frames.append((sum_p, len(raw_pngs) / fps))
-            encode_frames(out_frames, out_path, tmp_dir, final_hold_s=1.0)
+            out_frames.append((sum_p, clock))
+            encode_frames(out_frames, out_path, tmp_dir, final_hold_s=1.5)
         else:
-            encode_frames(out_frames, out_path, tmp_dir, final_hold_s=0.5)
+            encode_frames(
+                out_frames, out_path, tmp_dir, final_hold_s=0.5 + shot.get("hold", 0)
+            )
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
     return {
-        "ok": (failed_n == 0 and (runtime_errs == 0 or ignore_runtime_errors)) if verify_mode else True,
+        "ok": ok if verify_mode else True,
         "mode": "verify" if verify_mode else "caption",
         "out": str(out_path),
         "passed": passed_n if verify_mode else None,
         "failed": failed_n if verify_mode else None,
+        "inconclusive": uncertain if verify_mode else None,
         "runtime_errors": runtime_errs,
     }
 
 
 def main() -> int:
     # Support both `record_app.py record ...` and `record_app.py stamp ...`
-    parser = argparse.ArgumentParser(description="Headless Playwright recorder and deterministic pill stamper")
+    parser = argparse.ArgumentParser(
+        description="Headless Playwright recorder and deterministic pill stamper"
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_rec = sub.add_parser("record", help="Run plan headlessly and record clean video + stage marks")
-    p_rec.add_argument("--plan", required=True, help="Path to JSON plan file, or '-' for stdin")
-    p_rec.add_argument("--out", help="Output .mp4 or .gif path (required for annotated video)")
-    p_rec.add_argument("--marks", help="Output stage marks JSON path (default: <out>.marks.json)")
+    p_rec = sub.add_parser(
+        "record", help="Run plan headlessly and record clean video + stage marks"
+    )
+    p_rec.add_argument(
+        "--plan", required=True, help="Path to JSON plan file, or '-' for stdin"
+    )
+    p_rec.add_argument(
+        "--out", help="Output .mp4 or .gif path (required for annotated video)"
+    )
+    p_rec.add_argument(
+        "--marks", help="Output stage marks JSON path (default: <out>.marks.json)"
+    )
     p_rec.add_argument("--mode", choices=["annotated", "raw"], default="annotated")
 
-    p_st = sub.add_parser("stamp", help="Composite neutral caption pills or judged PASS/FAIL pills onto clean video")
-    p_st.add_argument("--in", dest="in_path", required=True, help="Clean input video from `record`")
+    p_st = sub.add_parser(
+        "stamp",
+        help="Composite neutral caption pills or judged PASS/FAIL pills onto clean video",
+    )
+    p_st.add_argument(
+        "--in", dest="in_path", required=True, help="Clean input video from `record`"
+    )
     p_st.add_argument("--marks", required=True, help="Stage marks JSON from `record`")
     p_st.add_argument("--out", required=True, help="Output stamped .mp4 or .gif")
-    p_st.add_argument("--verdicts", help="LM judge verdicts JSON path or '-' for stdin (omit for neutral caption mode)")
+    p_st.add_argument(
+        "--verdicts",
+        help="LM judge verdicts JSON path or '-' for stdin (omit for neutral caption mode)",
+    )
+    p_st.add_argument("--edits", help="JSON shot list in playback order")
     p_st.add_argument("--ignore-runtime-errors", action="store_true")
 
     args = parser.parse_args()
@@ -655,7 +1057,11 @@ def main() -> int:
 
     verdicts_raw = None
     if args.verdicts:
-        v_txt = sys.stdin.read() if args.verdicts == "-" else Path(args.verdicts).read_text()
+        v_txt = (
+            sys.stdin.read()
+            if args.verdicts == "-"
+            else Path(args.verdicts).read_text()
+        )
         verdicts_raw = json.loads(v_txt)
     try:
         res = run_stamp(
@@ -664,8 +1070,9 @@ def main() -> int:
             Path(args.out).resolve(),
             verdicts_raw,
             ignore_runtime_errors=args.ignore_runtime_errors,
+            edits=json.loads(Path(args.edits).read_text()) if args.edits else None,
         )
-    except ValueError as exc:
+    except (ValueError, TypeError, KeyError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
         return 2
     print(json.dumps(res, indent=2))

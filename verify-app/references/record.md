@@ -35,30 +35,65 @@ Use `scripts/record_app.py` with a two-step **Record -> Stamp** pipeline so top 
 
 Supported actions: `move`, `click`, `type`, `press`, `scroll`, `wait`, and `screenshot` (saves raw PNG to `out`; if `highlight` selector is set, also saves `<stem>.annotated.png`).
 
-## 2. Stamp (single top-pill pass, zero overlap)
+### Logical stages and evidence
 
-- **Plain micro-demo (no top pill):** Skip `stamp` and embed `/tmp/raw.mp4` (or `.gif`) directly.
-- **Demo/tour with neutral chapter captions:** Omit `--verdicts`:
-  ```sh
-  /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 \
-    /Users/andrewsoon/.agents/skills/verify-app/scripts/record_app.py stamp \
-    --in /tmp/raw.mp4 --marks /tmp/raw.marks.json --out /tmp/demo.mp4
-  ```
-- **Verified run (after the LM judge watches `/tmp/raw.mp4`):** Pass per-stage verdicts (`PASS` or `FAIL` for every stage; missing verdicts exit 2):
-  ```sh
-  /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 \
-    /Users/andrewsoon/.agents/skills/verify-app/scripts/record_app.py stamp \
-    --in /tmp/raw.mp4 --marks /tmp/raw.marks.json --out /tmp/verified.mp4 \
-    --verdicts - <<'JSON'
-  [
-    { "stage": 1, "verdict": "PASS", "reason": "Text appears in input cleanly" },
-    { "stage": 2, "verdict": "PASS", "reason": "Enter adds item to list" },
-    { "stage": 3, "verdict": "PASS", "reason": "Tooltip appears centered above Add" }
+Use one stage for each behavior you want to judge, however many actions it takes. For example, replace the top-level `steps` above with this field inside the plan.
+
+```json
+{
+  "stages": [
+    {
+      "name": "Search",
+      "expectation": "Does the saved task appear?",
+      "caption": "Find the saved task",
+      "steps": [
+        {"action":"type","selector":"#search","text":"Ship it"},
+        {"action":"press","key":"Enter","observe":"#results .item"}
+      ]
+    }
   ]
-  JSON
-  ```
+}
+```
 
-Output extension controls format: `.mp4` (H.264, scrubbable, default for flows >5s and tours) or `.gif` (20fps palette-optimized, for <=5s micro-interactions or `show_ui` image galleries).
+An optional `observe` selector records the matched element's inner text in the action's `detail`. Choose a selector that identifies the settled state. Inspect the recording too. Action `ok` reports execution only. Stage `request_ids` refer to `network` entries by initiation time. Negative times precede capture. Background traffic may coincide with an action. Check method, path, response status, and independent evidence before inferring a connection. Query strings, headers, and bodies are omitted from these entries. Check paths, DOM text, logs, and footage for secrets.
+
+### Judge and render
+
+Keep the original video, marks, verdicts, and optional edits in separate files. Review the source and relevant logs before writing verdicts. For grouped stages copy `marks_sha256` from the record command's JSON output into the verdict file. The stage number identifies the relevant time range and actions. Add specific evidence references for claims that depend on other observations.
+
+```json
+{
+  "marks_sha256": "<digest from this take>",
+  "verdicts": [
+    {"stage":1,"verdict":"PASS","observation":"Ship it appeared in the results","evidence":["stage 1, action 2"]}
+  ]
+}
+```
+
+Use `PASS`, `FAIL`, or `INCONCLUSIVE` with a concise factual observation for every stage. The older flat `steps` format takes one verdict per action and accepts a bare array with optional `reason`. Only grouped judgments require a matching digest.
+
+```sh
+~/.agents/skills/verify-app/scripts/record_app.py stamp \
+  --in /tmp/raw.mp4 --marks /tmp/raw.marks.json --out /tmp/verified.mp4 \
+  --verdicts /tmp/verdicts.json --edits /tmp/edits.json
+```
+
+Omit `--edits` for the original order and framing. Omit `--verdicts` for neutral captions. Use the source directly for an uncaptioned demo. Verified output shows the expectation, then the observation on a held frame, then the tally. Exit 1 indicates a failed or inconclusive verdict, failed stage, or runtime error. Exit 2 indicates invalid judgment or edit input. The legacy `--ignore-runtime-errors` covers all runtime errors. Use only when each is independently accounted for, such as an intentional rejection.
+
+### Optional edits
+
+A shot list uses playback order and source stage numbers. A verified edit includes each stage exactly once. Preserve causality and decisive evidence when cutting. Neutral edits can select or repeat stages.
+
+```json
+[
+  {"stage":1,"trim_start":0.1,"hold":0.5,"focus":[0.2,0.4,0.5,0.15],
+   "pan_from":[0.3,0.3],"zoom":1.25,"highlight":true,"dim":0.2}
+]
+```
+
+`trim_start` and `trim_end` cut seconds from a stage. `hold` adds seconds on its last frame. `focus` gives left, top, width, and height as fractions of the full frame. The camera eases in and out, optionally panning from a normalized center. `dim` controls surrounding opacity from 0 to 1. A shot's `caption` overrides neutral chapter text only. Render revisions from the original, never from a stamped copy.
+
+Use H.264 MP4 for longer flows and looping GIF for micro-interactions up to five seconds.
 
 ## Choreography and hygiene
 
