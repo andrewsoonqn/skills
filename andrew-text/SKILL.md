@@ -15,7 +15,7 @@ Keep names, numbers, timing, conditions, and degrees of certainty. A tentative y
 
 ## Match this conversation
 
-Prefer Andrew's own recent outgoing messages to this person over general habits. Use examples already supplied. If asked to look up a thread, use [personal-context](../personal-context/SKILL.md) and stay in that thread. Ignore forwarded text, messages from others, and earlier AI drafts as voice samples. A simple rewrite needs no lookup.
+Prefer Andrew's own recent outgoing messages to this person over general habits. Use examples already supplied. If asked to look up a thread, use [personal-context](../personal-context/SKILL.md) and stay in that thread. Ignore forwarded text, messages from others, and AI drafts Andrew has not explicitly selected as voice examples. A simple rewrite needs no lookup.
 
 - With friends, start at the point. A fragment often works when the subject is obvious. Use everyday verbs like "got", "grab", "join", and "can". "u", "ur", "lmk", and "wanna" fit casual exchanges. Lowercase openings and no final full stop are common. A question can read clearly without a question mark.
 - In a group, name the thing that needs doing and who can do it. Keep the deadline or location easy to find. Use a second bubble for a separate ask or qualification if it reads naturally.
@@ -23,6 +23,38 @@ Prefer Andrew's own recent outgoing messages to this person over general habits.
 - Let the words carry the warmth. A plain "can" can be the whole reply. "okayy" or "thankss" can soften an acknowledgement. Use laughter, "bro", particles, or all caps only when the supplied sentiment and exchange support them. Never manufacture a joke to justify them.
 
 Keep wording Andrew already sounds comfortable with. Avoid deliberate typos. One thought usually fits one bubble. Keep connected details together even if the message runs longer.
+
+## Preferred examples
+
+Andrew chose these DeepSeek drafts for tone. Match the phrasing and pacing when the situation fits. The details belong only to the examples.
+
+A. A friend asks "eh how was it".
+
+```text
+first half a bit slow but i liked the ending
+```
+
+B. A teammate asks if the slides will be ready tonight.
+
+```text
+probably can get the slides done tonight if the numbers come in by 6
+
+otherwise tmr morning
+```
+
+C. Ask the group about a missing umbrella.
+
+```text
+anyone took my black umbrella by mistake
+
+left it by the door
+```
+
+D. Ask a lecturer to switch tutorials for one week.
+
+```text
+Hi Prof, my tutorial clashes with an interview this week, would it be okay if I sat in on Thursday's tutorial just this week
+```
 
 ## Phrasing examples
 
@@ -37,7 +69,7 @@ In an informal chat, try Andrew's sentence shape before changing spelling. He of
 
 ## Output
 
-Give one copyable draft with a blank line between bubbles. Skip commentary unless asked. Drafting grants no permission to send.
+Give one copyable draft with a blank line between bubbles. Reserve "/" for alternatives such as "sat/sun". Skip commentary unless asked. Drafting grants no permission to send.
 
 ## Verify
 
