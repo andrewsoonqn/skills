@@ -8,9 +8,18 @@ metadata:
     sha: 321658273cb1d20b76026717d027d505790106d4
 ---
 
-Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
+Use the same standards for skills, `AGENTS.md`, `CLAUDE.md`, and the documents they point to. Aim for consistent quality and evidence across runs while leaving the agent room to discover a better approach.
 
-When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills. For adversarial review of agent prompts, skills, or harness configs against frontier-model anti-patterns, use [`REVIEW.md`](REVIEW.md).
+## Educate the agent
+
+- **Describe the outcome.** Explain what excellent work looks like, what would make it unacceptable, and what evidence would tell the difference.
+- **Supply missing knowledge.** Keep the circumstances that matter and explain why. An unfamiliar library may have changed since training. That tells the agent when to check current sources without assigning a research team.
+- **Preserve necessary constraints.** Explain what breaks if the method or order changes. A blind review loses its independence if the reviewer sees the author's rationale first. Enforce deterministic requirements in tools or checks where possible.
+- **Leave execution open.** Describe responsibilities in terms of the work they require. Let the agent decide how to investigate, divide, and delegate it. Give a playbook detail where the method materially improves the result. Label examples as possibilities so they leave room for alternatives.
+
+A method requested for one task applies to that task. When reviewing agent prompts, skills, or harness configs, use [`REVIEW.md`](REVIEW.md) to decide which instructions earn a permanent place.
+
+When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills.
 
 ## Context pointers
 
@@ -85,5 +94,5 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 - Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. **Duplication** (the same meaning in more than one place) costs maintenance and tokens, and inflates a meaning's prominence on the ladder past its real rank. (The accidental inverse of a leading word, which repeats a token on purpose, never the meaning.)
 - The **environment** is a source of truth too (`package.json` scripts, config files, the directory layout, `--help` output), and a document that restates it is a **cache**: a copy of a lookup, earning its load only when the lookup is expensive. Cache what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the gotcha no config confesses. Leave the one-file, one-command lookups to the environment, where they cannot go stale.
 - Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
-- **Escape hatches and thin pipelines:** Specify the goal, checkable completion criteria, hard guardrails, and undiscoverable context; leave investigation steps and upfront plans open unless order has a hard technical dependency. Every heavyweight workflow, template, or subagent gate should carry an explicit **escape hatch** for trivial or low-risk tasks.
+- **Escape hatches:** Give heavyweight workflows, templates, and subagent gates an explicit **escape hatch** for trivial or low-risk tasks.
 - Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. Prefer sharper completion criteria or model `effort` settings over escalating intensity adjectives (`be extra careful`, `relentless`).

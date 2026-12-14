@@ -2,6 +2,19 @@
 
 Blank-context adversarial reviewer rubric for changes to `AGENTS.md`, skills, subagent definitions, tool descriptions, or automation/harness configs. Model-agnostic: check whether added structure helps frontier models or hobbles them.
 
+## Does the instruction earn its place?
+
+Use these questions where a rule might restrict a good solution. They guide judgment and need no separate report.
+
+- **Q1. Outcome.** Would we care if the agent skipped this instruction and still delivered excellent work?
+- **Q2. Knowledge.** Would a capable model miss something without this line, given what it already knows or can discover?
+- **Q3. Alternatives.** Does the wording rule out another equally good approach?
+- **Q4. Necessity.** Would changing the method compromise correctness, safety, independence, evidence, or an explicitly requested experience? Distinguish a one-off request from a standing requirement.
+- **Q5. Enforcement.** Could a tool, schema, or test catch the failure more reliably?
+- **Q6. Durability.** As models improve, will this still convey useful context or prevent a better solution?
+
+Keep essential context and constraints. Rewrite around the outcome when several methods work. Move enforceable rules into the harness. Delete guidance that adds nothing.
+
 ## Check
 
 1. **Verification rituals and intermediate review overhead:** Flag prescriptive double-checking ("look up again", mandatory full second passes) or per-step/per-tool reviewer gates where a single final completion check against clear criteria would suffice.
