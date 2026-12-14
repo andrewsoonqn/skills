@@ -91,7 +91,7 @@ A shot list uses playback order and source stage numbers. A verified edit includ
 ]
 ```
 
-`trim_start` and `trim_end` cut seconds from a stage. `hold` adds seconds on its last frame. `focus` gives left, top, width, and height as fractions of the full frame. The camera eases in and out, optionally panning from a normalized center. `dim` controls surrounding opacity from 0 to 1. A shot's `caption` overrides neutral chapter text only. Render revisions from the original, never from a stamped copy.
+`trim_start` and `trim_end` cut seconds from a stage. `hold` adds seconds on its last frame. `focus` gives left, top, width, and height as fractions of the full frame. The camera eases in and out, optionally panning from a normalized center. `dim` controls surrounding opacity from 0 to 1. A shot's `caption` overrides neutral chapter text only. Use `expectation` to clarify the same judged claim before the action. The single chip transitions from a blue play triangle to a green check, red cross, or amber question mark. Supply the observation without a status prefix. Render revisions from the original, never from a stamped copy.
 
 Use H.264 MP4 for longer flows and looping GIF for micro-interactions up to five seconds.
 

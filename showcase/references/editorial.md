@@ -8,6 +8,6 @@ Trim repetition and waiting when safe. Keep time continuous for timing claims. D
 
 Use a logical behavior as the unit of progress. Several interactions may support one verdict. State the expectation before the action, then show what was observed once the evidence appears.
 
-For example, "Will an empty update erase the title?" can become "Original title preserved" after a fresh read confirms it. If only the rejection was captured, "Server returned HTTP 400" describes the response. Persistence remains inconclusive.
+Name the expected result when known. For example, "An empty title should return HTTP 400" can become "HTTP 400: title is required". Follow "A fresh GET should return the original title" with the actual title once confirmed. Let the icon carry the verdict. If only the rejection was captured, "Server returned HTTP 400" describes the response. Persistence remains inconclusive.
 
 Keep wording short enough to read at playback speed. Preserve the judge's verdict and scope. If the wording would imply more than the evidence supports, narrow it or gather stronger evidence.

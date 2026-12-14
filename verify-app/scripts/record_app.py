@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -713,68 +714,101 @@ def _load_pill_font(size: int = 15):
     return ImageFont.load_default()
 
 
-def draw_top_pill(img: Image.Image, text: str, status: str | None) -> Image.Image:
-    """Draw one crisp top-center pill onto an RGB image. status: None (neutral), 'running', 'pass', 'fail'."""
-    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    font = _load_pill_font(15)
-    prefix = "PASS  " if status == "pass" else ("FAIL  " if status == "fail" else "")
-    if status == "inconclusive":
-        prefix = "INCONCLUSIVE  "
-    full_text = " ".join((prefix + text).split())
-    limit = img.width - 68
-    if d.textlength(full_text, font=font) > limit:
-        lines = [""]
-        for word in full_text.split():
-            candidate = (lines[-1] + " " + word).strip()
-            if d.textlength(candidate, font=font) <= limit:
-                lines[-1] = candidate
-            else:
-                lines.append(word)
-        full_text = "\n".join(lines)
-    bbox = d.multiline_textbbox((0, 0), full_text, font=font)
-    if bbox[2] > limit or bbox[3] > img.height - 40:
+@lru_cache(maxsize=32)
+def pill_content(width, text, status):
+    """Transparent, supersampled foreground with room for one status symbol."""
+    font = _load_pill_font(45)
+    limit = (width - 70) * 3
+    lines = [""]
+    for word in text.split():
+        candidate = (lines[-1] + " " + word).strip()
+        if font.getlength(candidate) > limit:
+            lines.append(word)
+        else:
+            lines[-1] = candidate
+    text = "\n".join(lines)
+    bounds = ImageDraw.Draw(Image.new("L", (1, 1))).multiline_textbbox(
+        (0, 0), text, font=font
+    )
+    left, top, right, bottom = bounds
+    if right - left > limit or not text:
         raise ValueError("Shorten the chip text to fit this viewport")
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
-
-    dot_space = 18 if status is not None else 0
-    pad_x = 16
-    pad_y = 8
-    pw = tw + dot_space + pad_x * 2
-    ph = max(32, th + pad_y * 2)
-    x0 = (img.width - pw) // 2
-    y0 = 12
-    x1 = x0 + pw
-    y1 = y0 + ph
-
-    d.rounded_rectangle(
-        (x0, y0, x1, y1),
-        radius=min(18, ph // 2),
-        fill=(15, 23, 42, 224),
-        outline=(148, 163, 184, 110),
-        width=1,
-    )
-    tx = x0 + pad_x
-    if status is not None:
-        dot_color = (
-            (34, 197, 94, 255)
-            if status == "pass"
-            else ((239, 68, 68, 255) if status == "fail" else (56, 189, 248, 255))
-        )
-        if status == "inconclusive":
-            dot_color = (245, 158, 11, 255)
-        cy = (y0 + y1) // 2
-        d.ellipse((tx, cy - 5, tx + 10, cy + 5), fill=dot_color)
-        tx += dot_space
-
+    tx = 110 if status else 46
+    layer = Image.new("RGBA", (tx + right - left + 46, max(104, bottom - top + 54)))
+    d = ImageDraw.Draw(layer)
+    y = layer.height // 2
     d.multiline_text(
-        (tx, (y0 + y1 - th) // 2 - bbox[1]),
-        full_text,
-        font=font,
-        fill=(248, 250, 252, 255),
+        (tx - left, y - (bottom + top) // 2), text, font=font, fill="white"
     )
-    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    if status == "running":
+        d.polygon([(46, y - 19), (46, y + 19), (79, y)], fill="#75baff")
+    elif status == "pass":
+        d.line(
+            [(39, y), (54, y + 15), (82, y - 16)],
+            fill="#56e5a3",
+            width=8,
+            joint="curve",
+        )
+    elif status == "fail":
+        for side in (-16, 16):
+            d.line([(60 - side, y - 16), (60 + side, y + 16)], fill="#ff7777", width=8)
+    elif status == "inconclusive":
+        d.text(
+            (60, y),
+            "?",
+            font=_load_pill_font(53),
+            anchor="mm",
+            fill="#ffc457",
+            stroke_width=1,
+        )
+    return layer
+
+
+def draw_top_pill(img, current, previous=None, progress=1.0):
+    """Resize one background and crossfade its contents on the source clock."""
+    if not current:
+        return img
+    new = pill_content(img.width, *current)
+    old = pill_content(img.width, *previous) if previous and progress < 1 else new
+    t = progress**2 * (3 - 2 * progress)
+    w, h = (round(a + (b - a) * t) for a, b in zip(old.size, new.size))
+    if h > (img.height - 24) * 3:
+        raise ValueError("Shorten the chip text to fit this viewport")
+    layer = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(layer)
+    d.rounded_rectangle(
+        (0, 0, w - 1, h - 1),
+        radius=min(54, h // 2),
+        fill=(13, 19, 29, 228),
+        outline=(255, 255, 255, 65),
+        width=2,
+    )
+    if old is new:
+        layer.alpha_composite(new)
+    else:
+        # Offset the two baselines during the dissolve to keep words distinct.
+        for content, weight, dy in ((old, 1 - t, -t), (new, t, 1 - t)):
+            scale = min(1, w / content.width, h / content.height)
+            foreground = content.resize(
+                (round(content.width * scale), max(1, round(content.height * scale))),
+                Image.Resampling.LANCZOS,
+            )
+            foreground.putalpha(
+                foreground.getchannel("A").point(
+                    lambda v, opacity=weight**2: v * opacity
+                )
+            )
+            layer.alpha_composite(
+                foreground,
+                (
+                    (w - foreground.width) // 2,
+                    (h - foreground.height) // 2 + round(30 * dy * scale),
+                ),
+            )
+    pill = layer.resize((round(w / 3), round(h / 3)), Image.Resampling.LANCZOS)
+    out = img.copy()
+    out.paste(pill, ((img.width - pill.width) // 2, 12), pill)
+    return out
 
 
 def camera(img, shot, progress):
@@ -923,6 +957,15 @@ def run_stamp(
         stamped_dir.mkdir()
         out_frames: list[tuple[Path, float]] = []
 
+        previous = None
+        transition_frames = round(0.3 * fps)
+
+        def emit(frame, chip, elapsed_frames, duration_frames=transition_frames):
+            progress = min(1, (elapsed_frames + 1) / duration_frames)
+            sp = stamped_dir / f"s_{len(out_frames):06d}.jpg"
+            draw_top_pill(frame, chip, previous, progress).save(sp, quality=92)
+            out_frames.append((sp, clock + elapsed_frames / fps))
+
         clock = 0.0
         for stage, shot, start, end in shots:
             first = round(start * fps)
@@ -932,27 +975,26 @@ def run_stamp(
             last = min(len(raw_pngs) - 1, last)
             verdict = verdict_map.get(stage["stage"])
             caption = (
-                (stage.get("expectation") or stage["name"])
+                (shot.get("expectation") or stage.get("expectation") or stage["name"])
                 if verdict
                 else shot.get("caption", stage.get("caption"))
             )
+            chip = (caption, "running" if verdict else None) if caption else None
+            count = last - first + 1
             for idx in range(first, last + 1):
                 base = Image.open(raw_pngs[idx]).convert("RGB")
                 img = camera(base, shot, (idx - first) / max(1, last - first))
-                if caption:
-                    img = draw_top_pill(img, caption, "running" if verdict else None)
-                sp = stamped_dir / f"s_{len(out_frames):06d}.jpg"
-                img.save(sp, quality=92)
-                out_frames.append((sp, clock))
-                clock += 1 / fps
+                emit(img, chip, idx - first, min(transition_frames, count))
+            previous = chip
+            clock += count / fps
             if verdict:
                 status = verdict["verdict"].lower()
                 label = (
                     verdict.get("observation") or verdict.get("reason") or stage["name"]
                 )
-                sp = stamped_dir / f"s_{len(out_frames):06d}.jpg"
-                draw_top_pill(base, label, status).save(sp, quality=92)
-                out_frames.append((sp, clock))
+                for frame in range(transition_frames):
+                    emit(base, (label, status), frame)
+                previous = (label, status)
                 clock += 1.2
             clock += shot.get("hold", 0)
 
@@ -985,11 +1027,14 @@ def run_stamp(
                 if ok
                 else ("inconclusive" if uncertain and not failed_n else "fail")
             )
-            summary_img = draw_top_pill(base, summary_text, summary_status)
-            sum_p = stamped_dir / "summary.jpg"
-            summary_img.save(sum_p, quality=92)
-            out_frames.append((sum_p, clock))
-            encode_frames(out_frames, out_path, tmp_dir, final_hold_s=1.5)
+            for frame in range(transition_frames):
+                emit(base, (summary_text, summary_status), frame)
+            encode_frames(
+                out_frames,
+                out_path,
+                tmp_dir,
+                final_hold_s=1.5 - (transition_frames - 1) / fps,
+            )
         else:
             encode_frames(
                 out_frames, out_path, tmp_dir, final_hold_s=0.5 + shot.get("hold", 0)

@@ -69,7 +69,40 @@ def run_cli(args: list[str], stdin_obj=None) -> subprocess.CompletedProcess:
     )
 
 
+def check_pill_transitions():
+    from PIL import Image
+
+    from record_app import draw_top_pill
+
+    base = Image.new("RGB", (640, 180), "white")
+    short = ("Read task", "running")
+    long = ("A fresh GET returned the original title", "pass")
+    widths = []
+    for step in range(7):
+        frame = draw_top_pill(base, long, short, step / 6)
+        if step == 0:
+            assert frame.tobytes() == draw_top_pill(base, short).tobytes()
+        if step == 6:
+            assert frame.tobytes() == draw_top_pill(base, long).tobytes()
+        row = [x for x in range(640) if frame.getpixel((x, 29))[0] < 180]
+        widths.append(max(row) - min(row))
+        assert abs(min(row) + max(row) - 639) <= 1
+        assert frame.crop((0, 55, 640, 180)).getextrema() == ((255, 255),) * 3
+    assert widths == sorted(set(widths))
+    # Same text and footprint, only the status glyph changes.
+    icons = set()
+    for status in ("running", "pass", "fail", "inconclusive"):
+        frame = draw_top_pill(base, ("Read task", status))
+        icons.add(frame.tobytes())
+        assert (
+            frame.crop((300, 0, 640, 180)).tobytes()
+            == draw_top_pill(base, short).crop((300, 0, 640, 180)).tobytes()
+        )
+    assert len(icons) == 4
+
+
 def main() -> None:
+    check_pill_transitions()
     with tempfile.TemporaryDirectory(prefix="verify-app-test-") as td:
         tmp = Path(td)
         html = tmp / "fixture.html"
