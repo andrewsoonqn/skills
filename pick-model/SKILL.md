@@ -16,27 +16,25 @@ Use the Codex harness for OpenAI models. In T3, select `codex` with the bare mod
 - **Strengths:** High accuracy and low latency on static diff reviews across spec drift, race conditions, security traversal, lease fencing, and clean controls (measured on `gpt-6.2-astra` before upgrading to `gpt-6.3-astra`).
 - **Nuance:** Same model family as `gpt-6.2-sol`, so pair with a cross-family reviewer when auditing `gpt-6.2-sol` output to avoid shared blind spots.
 
-### `pi` / `soclaas/x-test-2` (DeepSeek V4.1 Flash) - cross-family static reviewer
-- **Best for:** Blind or adversarial cross-family static diff review (`thinking: "medium"`) with zero OpenAI/Antigravity quota cost.
-- **Strengths:** Matched Astra on static diff reviews and caught subtle spec-drift issues well.
-- **Nuance:** **Keep out of multi-turn tool-calling execution.** In executable verification trials at `low`, it passed reliably but ran ~5x slower than `x-test-1`.
+### `pi` / `soclaas/deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214) - cross-family static reviewer
+- Use `medium` for an independent static diff review.
+- The previously tested DeepSeek model matched Astra on static reviews but took about five times as long as GLM on executable verification at `low`. Recheck multi-turn tool use on 1214 before relying on that comparison.
 
-### `pi` / `soclaas/x-test-1` (GLM 5.3 Flash) - fast tool-calling verifier and mechanical executor
-- **Best for:** Executable build, test, and runtime verification, plus bounded mechanical edits (`thinking: "low"`), at zero OpenAI/Antigravity quota cost.
-- **Strengths:** Fastest tool-calling verifier in local trials (~2x faster than `gpt-6.2-sol:low` and ~5x faster than `x-test-2:low`), with honest pass/fail reporting on exit-code and blocked-environment traps.
-- **Nuance:** Keep to bounded verification and mechanical tasks; do not use for ambiguous architecture or deep debugging.
+### `pi` / `soclaas/glm-5.3-flash` (GLM 5.3 Flash) - fast verification and mechanical edits
+- Use `low` for builds, tests, runtime checks, and bounded edits. Reserve ambiguous architecture and deep debugging for Sol.
+- GLM was the fastest verifier in local trials, about twice as fast as `gpt-6.2-sol:low`. It reported failed commands and blocked environments accurately.
 
-### `pi` / `soclaas/qwen3.8:27b` - additive parallel research lane
-- **Best for:** Running in parallel alongside the primary Astra researcher (`thinking: "medium"`) when broader open-source ecosystem or non-English source coverage helps.
+### `pi` / `soclaas/qwen4:35b` (Qwen 4 35B A3B) - coding and research
+- Try `medium` for a second perspective on coding or research. Local research trials covered Qwen 3.8, so Qwen 4's relative performance is still unverified.
 
 ### `codex` / `gpt-6.2-sol` - deep-code specialist
 - **Best for:** Hard bugs, concurrency/race conditions, and complex architecture (`reasoningEffort: "medium"`, escalate to `"high"` on hard bugs).
-- **Nuance:** Slowest and heaviest option in the OpenAI lineup; avoid spending it on scouting, mechanical edits, or routine verification where Astra or `x-test-1` match accuracy at much lower latency.
+- **Nuance:** Slowest and heaviest option in the OpenAI lineup; avoid spending it on scouting, mechanical edits, or routine verification where Astra or GLM match accuracy at much lower latency.
 
 ## Selection guidelines
 
 - **Match thinking effort to ambiguity:** Use `low` for bounded recon, verification, and mechanical work; `medium` for static review, research synthesis, and standard complex coding; reserve `high` for genuinely hard bugs or subtle concurrency.
 - **Cross-family review:** Prefer a different model family from the implementer for blind or adversarial reviews so shared blind spots do not mask bugs.
-- **Quota awareness:** SoCLaaS models (`x-test-1`, `x-test-2`, `qwen3.8:27b`) use zero OpenAI/Antigravity quota (check live SoCLaaS limits via `/api-key/budget` or `soclaas` CLI).
+- **Quota awareness:** SoCLaaS models use zero OpenAI/Antigravity quota (check live SoCLaaS limits via `/api-key/budget` or `soclaas` CLI).
 - **No silent swaps:** Do not switch away from a user-requested model or provider silently; if unavailable, report it and ask before substituting.
 - **Provenance:** Record `model_id` alongside research notes and experiment logs when mixing model families.
